@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrowdBuilding — Wooncoöperatie zoekt 6 nieuwe leden</title>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;600;700&family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/c932afa993.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --primary-red: #ff5c54;
+    --primary-blue: #130f33;
+    --sunlit-yellow: #ffca45;
+    --fine-pink: #ffcbe1;
+    --semantic-green: #7ad491;
+    --gray-900: #313131;
+    --gray-300: #c1c1c1;
+    --gray-200: #d9d9d9;
+    --gray-100: #f6f6f6;
+    --shades-beige-100: #faf8f4;
+    --shades-blue-50: #e8e7ed;
+    --shades-blue-300: #6b6880;
+    --shades-yellow-100: #fff8e6;
+    --shades-red-100: #fff0ef;
+
+    --cat-zoekt-groep: var(--fine-pink);
+    --cat-zoekt-groep-text: #8b2252;
+    --cat-zoekt-leden: var(--sunlit-yellow);
+    --cat-zoekt-leden-text: var(--primary-blue);
+    --cat-locatie: #d4edda;
+    --cat-locatie-text: #1b5e20;
+    --cat-zoekt-locatie: var(--shades-blue-50);
+    --cat-zoekt-locatie-text: #3730a3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Albert Sans', sans-serif; color: var(--primary-blue); background: #fff; line-height: 1.6; }
+
+  /* ===== HEADER ===== */
+  header {
+    height: 4.75rem; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; border-bottom: 1px solid var(--gray-200); background: #fff;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo { font-family: 'Funnel Display', serif; font-weight: 700; font-size: 1.5rem; color: var(--primary-blue); text-decoration: none; }
+  nav { display: flex; gap: 1.75rem; align-items: center; }
+  nav a { text-decoration: none; color: var(--primary-blue); font-weight: 500; font-size: 0.95rem; transition: opacity 0.2s; }
+  nav a:hover { opacity: 0.7; }
+  .header-actions { display: flex; gap: 0.75rem; }
+  .nav-dropdown { position: relative; }
+  .nav-dropdown > a { display: flex; align-items: center; gap: 0.3rem; }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 0.75rem); left: -1rem; min-width: 280px;
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 1rem;
+    padding: 0.5rem; opacity: 0; pointer-events: none; transform: translateY(-4px);
+    transition: opacity 0.2s, transform 0.2s; box-shadow: 0 8px 24px rgba(19,15,51,0.1);
+  }
+  .nav-dropdown:hover .dropdown-menu { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .dropdown-item {
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.75rem;
+    text-decoration: none; color: var(--primary-blue); border-radius: 0.6rem; transition: background 0.15s;
+  }
+  .dropdown-item:hover { background: var(--gray-100); }
+  .dropdown-item i { width: 1.5rem; text-align: center; font-size: 1rem; color: var(--primary-red); }
+  .item-text { display: flex; flex-direction: column; }
+  .item-title { font-weight: 600; font-size: 0.9rem; }
+  .item-desc { font-size: 0.75rem; color: var(--gray-300); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.65rem 1.5rem; border-radius: 1.875rem; font-weight: 600;
+    font-size: 0.9rem; text-decoration: none; border: 2px solid transparent;
+    cursor: pointer; transition: all 0.2s; font-family: 'Albert Sans', sans-serif;
+  }
+  .btn-primary { background: var(--primary-red); color: #fff; border-color: var(--primary-red); }
+  .btn-primary:hover { background: #e54e47; }
+  .btn-secondary { background: transparent; color: var(--primary-blue); border-color: var(--gray-200); }
+  .btn-secondary:hover { border-color: var(--primary-blue); }
+  .btn-small { padding: 0.45rem 1rem; font-size: 0.85rem; }
+  .btn-ghost { background: transparent; color: var(--primary-blue); border: none; padding: 0.45rem 0.75rem; }
+  .btn-ghost:hover { background: var(--gray-100); }
+
+  /* ===== BREADCRUMB ===== */
+  .breadcrumb {
+    max-width: 76rem; margin: 0 auto; padding: 1rem 2rem 0;
+    display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem;
+  }
+  .breadcrumb a { color: var(--shades-blue-300); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--primary-blue); }
+  .breadcrumb .sep { color: var(--gray-300); font-size: 0.7rem; }
+  .breadcrumb .current { color: var(--primary-blue); font-weight: 500; }
+
+  /* ===== DETAIL LAYOUT ===== */
+  .detail-page {
+    max-width: 76rem; margin: 0 auto; padding: 1.5rem 2rem 3rem;
+    display: grid; grid-template-columns: 1fr 340px; gap: 2.5rem; align-items: start;
+  }
+
+  /* ===== MAIN CONTENT ===== */
+  .detail-main {
+    background: var(--shades-yellow-100); border-radius: 20px; padding: 1.5rem;
+    border: 1px solid var(--gray-200);
+  }
+
+  .detail-hero-image {
+    width: 100%; height: 320px; border-radius: 16px; overflow: hidden;
+    background-size: cover; background-position: center; position: relative;
+    margin-bottom: 1.5rem;
+  }
+  .detail-hero-image .cat-label {
+    position: absolute; top: 1rem; left: 1rem;
+    padding: 0.3rem 0.85rem; border-radius: 2rem; font-size: 0.78rem; font-weight: 600;
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+  .cat-zoekt-leden { background: #FF807A; color: #fff; }
+
+  .detail-header { margin-bottom: 1.5rem; }
+  .detail-header h1 {
+    font-family: 'Funnel Display', serif; font-size: 2rem; font-weight: 700;
+    line-height: 1.2; margin-bottom: 0.5rem;
+  }
+  .detail-meta {
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    font-size: 0.85rem; color: var(--shades-blue-300);
+  }
+  .detail-meta .meta-item { display: flex; align-items: center; gap: 0.35rem; }
+  .detail-meta .meta-item i { font-size: 0.78rem; }
+  .detail-meta .meta-divider { width: 3px; height: 3px; border-radius: 50%; background: var(--gray-300); }
+  .detail-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  .woonvorm-tag {
+    display: inline-flex; align-items: center; gap: 0.2rem;
+    padding: 0.2rem 0.65rem; border-radius: 1rem; font-size: 0.72rem; font-weight: 600;
+    background: #FFCA45; color: var(--primary-blue);
+  }
+  .tag-dark {
+    padding: 0.2rem 0.65rem; border-radius: 1rem; font-size: 0.72rem; font-weight: 500;
+    background: #FFCA45; color: var(--primary-blue);
+  }
+
+  /* ===== DESCRIPTION ===== */
+  .detail-body { margin-bottom: 2rem; }
+  .detail-body h2 {
+    font-family: 'Funnel Display', serif; font-size: 1.15rem; font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+  .detail-body p { font-size: 0.95rem; color: var(--gray-900); line-height: 1.7; margin-bottom: 1rem; }
+  .detail-body ul {
+    list-style: none; margin-bottom: 1rem; padding: 0;
+  }
+  .detail-body ul li {
+    font-size: 0.92rem; color: var(--gray-900); padding: 0.3rem 0; padding-left: 1.4rem; position: relative;
+  }
+  .detail-body ul li::before {
+    content: ''; position: absolute; left: 0; top: 0.65rem;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--primary-red);
+  }
+
+  /* ===== KEY FACTS STRIP ===== */
+  .key-facts {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+    padding: 1.25rem; background: var(--primary-blue); border-radius: 12px;
+    margin-bottom: 2rem;
+  }
+  .key-fact { text-align: center; }
+  .key-fact .fact-value {
+    font-family: 'Funnel Display', serif; font-size: 1.2rem; font-weight: 700;
+    color: #fff;
+  }
+  .key-fact .fact-label { font-size: 0.72rem; color: rgba(255,255,255,0.6); margin-top: 0.1rem; }
+
+  /* ===== REACTIONS SECTION ===== */
+  .reactions-section { margin-top: 2rem; }
+  .reactions-section h2 {
+    font-family: 'Funnel Display', serif; font-size: 1.15rem; font-weight: 700;
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .reactions-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.5rem; height: 1.5rem; border-radius: 0.75rem;
+    background: var(--gray-100); font-size: 0.72rem; font-weight: 600; padding: 0 0.4rem;
+  }
+
+  .reaction-compose {
+    display: flex; gap: 0.75rem; align-items: flex-start;
+    padding: 0; background: transparent; margin-bottom: 1.5rem;
+  }
+  .reaction-compose .av {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background: var(--gray-200); display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; color: var(--shades-blue-300);
+  }
+  .reaction-compose .compose-input {
+    flex: 1; display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .reaction-compose textarea {
+    border: 1px solid var(--gray-200); border-radius: 8px; padding: 0.65rem 0.85rem;
+    font-family: inherit; font-size: 0.88rem; resize: none; height: 72px;
+    outline: none; transition: border-color 0.2s; background: #fff;
+  }
+  .reaction-compose textarea:focus { border-color: var(--primary-blue); }
+  .reaction-compose .compose-actions { display: flex; justify-content: flex-end; }
+
+  .reaction {
+    display: flex; gap: 0.75rem; padding: 1rem 0;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .reaction:last-child { border-bottom: none; }
+  .reaction .av {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background-size: cover; background-position: center;
+  }
+  .reaction-content { flex: 1; }
+  .reaction-author {
+    display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;
+  }
+  .reaction-author strong { font-size: 0.88rem; }
+  .reaction-author span { font-size: 0.75rem; color: var(--gray-300); }
+  .reaction-text { font-size: 0.88rem; color: var(--gray-900); line-height: 1.55; }
+  .reaction-actions {
+    display: flex; gap: 0.75rem; margin-top: 0.35rem; font-size: 0.78rem; color: var(--shades-blue-300);
+  }
+  .reaction-actions a { text-decoration: none; color: inherit; cursor: pointer; }
+  .reaction-actions a:hover { color: var(--primary-blue); }
+
+  /* ===== LINKED PROJECT BANNER ===== */
+  .linked-project {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-200); border-radius: 16px;
+    padding: 1.25rem; margin-bottom: 2rem;
+  }
+  .linked-project .lp-label {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--shades-blue-300); margin-bottom: 0.6rem;
+    display: flex; align-items: center; gap: 0.35rem;
+  }
+  .linked-project .lp-label i { font-size: 0.6rem; }
+  .linked-project .lp-card {
+    display: flex; gap: 0.75rem; align-items: center; text-decoration: none; color: inherit;
+  }
+  .linked-project .lp-thumb {
+    width: 64px; height: 64px; border-radius: 12px; background-size: cover;
+    background-position: center; flex-shrink: 0;
+  }
+  .linked-project .lp-info { flex: 1; min-width: 0; }
+  .linked-project .lp-info h4 {
+    font-family: 'Funnel Display', serif; font-size: 0.95rem; font-weight: 700;
+    margin-bottom: 0.15rem; line-height: 1.25;
+  }
+  .linked-project .lp-info p {
+    font-size: 0.75rem; color: var(--shades-blue-300); margin: 0; line-height: 1.4;
+  }
+  .linked-project .lp-stats {
+    display: flex; gap: 1rem; margin-top: 0.5rem; padding-top: 0.5rem;
+    border-top: 1px solid rgba(19,15,51,0.08);
+  }
+  .linked-project .lp-stat {
+    font-size: 0.7rem; color: var(--shades-blue-300);
+    display: flex; align-items: center; gap: 0.25rem;
+  }
+  .linked-project .lp-stat strong { color: var(--primary-blue); font-weight: 700; }
+  .linked-project .lp-arrow {
+    font-size: 0.85rem; color: var(--primary-blue); flex-shrink: 0;
+  }
+
+  /* ===== PROJECT BADGE on cards ===== */
+  .project-badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.15rem 0.55rem; border-radius: 1rem; font-size: 0.62rem; font-weight: 600;
+    background: var(--shades-blue-50); color: var(--primary-blue);
+    border: 1px solid rgba(19,15,51,0.1); margin-top: 0.3rem;
+    text-decoration: none; transition: background 0.15s;
+  }
+  .project-badge:hover { background: rgba(19,15,51,0.08); }
+  .project-badge i { font-size: 0.55rem; }
+
+  /* ===== SIDEBAR ===== */
+  .detail-sidebar { position: sticky; top: 6rem; }
+
+  .sidebar-poster {
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 16px;
+    padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .poster-profile { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .poster-profile .av {
+    width: 48px; height: 48px; border-radius: 50%;
+    background-size: cover; background-position: center; flex-shrink: 0;
+  }
+  .poster-profile .poster-info {}
+  .poster-profile .poster-info strong { display: block; font-size: 1rem; }
+  .poster-profile .poster-info span { font-size: 0.8rem; color: var(--shades-blue-300); }
+  .poster-stats {
+    display: flex; gap: 1.5rem; padding: 0.75rem 0; border-top: 1px solid var(--gray-100);
+    border-bottom: 1px solid var(--gray-100); margin-bottom: 1rem;
+  }
+  .poster-stats .stat { text-align: center; flex: 1; }
+  .poster-stats .stat-val { font-weight: 700; font-size: 1rem; }
+  .poster-stats .stat-label { font-size: 0.7rem; color: var(--shades-blue-300); }
+  .poster-actions { display: flex; flex-direction: column; gap: 0.5rem; }
+  .poster-actions .btn { width: 100%; justify-content: center; }
+
+  .sidebar-details {
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 16px;
+    padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .sidebar-details h3 {
+    font-family: 'Funnel Display', serif; font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .detail-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.5rem 0; border-bottom: 1px solid var(--gray-100);
+    font-size: 0.85rem;
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .label { color: var(--shades-blue-300); display: flex; align-items: center; gap: 0.4rem; }
+  .detail-row .label i { font-size: 0.78rem; width: 1rem; text-align: center; }
+  .detail-row .value { font-weight: 600; text-align: right; }
+
+  .sidebar-share {
+    background: var(--gray-100); border-radius: 16px;
+    padding: 1.25rem; text-align: center;
+  }
+  .sidebar-share p { font-size: 0.82rem; color: var(--shades-blue-300); margin-bottom: 0.6rem; }
+  .share-buttons { display: flex; justify-content: center; gap: 0.5rem; }
+  .share-btn {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid var(--gray-200);
+    background: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; color: var(--primary-blue); cursor: pointer; transition: all 0.15s;
+    text-decoration: none;
+  }
+  .share-btn:hover { background: var(--primary-blue); color: #fff; border-color: var(--primary-blue); }
+
+  /* ===== RELATED ADS ===== */
+  .related-section {
+    max-width: 76rem; margin: 0 auto; padding: 0 2rem 3rem;
+  }
+  .related-section h2 {
+    font-family: 'Funnel Display', serif; font-size: 1.25rem; font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .related-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  }
+  .related-card {
+    border: 1px solid var(--gray-200); border-radius: 12px; overflow: hidden;
+    background: #fff; transition: box-shadow 0.2s, transform 0.15s;
+    cursor: pointer; text-decoration: none; color: inherit; display: flex; flex-direction: column;
+  }
+  .related-card:hover { box-shadow: 0 8px 24px rgba(19,15,51,0.08); transform: translateY(-2px); }
+  .related-card .rel-image {
+    height: 100px; background-size: cover; background-position: center; position: relative;
+  }
+  .related-card .rel-image .cat-label {
+    position: absolute; top: 0.5rem; left: 0.5rem;
+    padding: 0.15rem 0.55rem; border-radius: 2rem; font-size: 0.62rem; font-weight: 600;
+    display: flex; align-items: center; gap: 0.2rem;
+  }
+  .related-card .rel-body { padding: 0.75rem; background: var(--shades-yellow-100); flex: 1; }
+  .related-card .rel-title {
+    font-family: 'Funnel Display', serif; font-size: 0.88rem; font-weight: 700;
+    line-height: 1.25; margin-bottom: 0.2rem;
+  }
+  .related-card .rel-meta { font-size: 0.7rem; color: var(--shades-blue-300); }
+  .cat-zoekt-groep { background: var(--cat-zoekt-groep); color: var(--cat-zoekt-groep-text); }
+  .cat-locatie { background: var(--cat-locatie); color: var(--cat-locatie-text); }
+  .cat-zoekt-locatie { background: var(--cat-zoekt-locatie); color: var(--cat-zoekt-locatie-text); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--sunlit-yellow); padding: 3rem 2rem 2rem;
+    border-radius: 2rem 2rem 0 0; margin-top: 2rem;
+  }
+  .footer-inner { max-width: 72rem; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2rem; }
+  .footer-brand h3 { font-family: 'Funnel Display', serif; font-size: 1.5rem; font-weight: 700; }
+  .footer-brand p { font-size: 0.9rem; margin-top: 0.5rem; color: var(--gray-900); max-width: 16rem; }
+  .footer-social { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  .footer-social a { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--primary-blue); color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.9rem; transition: transform 0.15s; }
+  .footer-social a:hover { transform: scale(1.1); }
+  .footer-col { display: flex; flex-direction: column; gap: 0.5rem; }
+  .footer-col h4 { font-family: 'Funnel Display', serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .footer-col a { text-decoration: none; color: var(--gray-900); font-size: 0.85rem; }
+  .footer-col a:hover { color: var(--primary-blue); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1100px) {
+    .detail-page { grid-template-columns: 1fr 300px; gap: 2rem; }
+    .related-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 975px) {
+    header nav { display: none; }
+    .detail-page { grid-template-columns: 1fr; }
+    .detail-sidebar { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .detail-hero-image { height: 220px; }
+    .key-facts { grid-template-columns: repeat(2, 1fr); }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    .detail-sidebar { grid-template-columns: 1fr; }
+    .related-grid { grid-template-columns: 1fr; }
+    .detail-header h1 { font-size: 1.5rem; }
+    .key-facts { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="homepage-v6-drie-lagen.html" class="logo">CrowdBuilding</a>
+  <nav>
+    <a href="homepage-v6-drie-lagen.html">Projecten</a>
+    <a href="prikbord.html" style="font-weight: 600;">Prikbord</a>
+    <a href="#">Kennishub</a>
+    <a href="#">Starten</a>
+    <div class="nav-dropdown">
+      <a href="#"><span>Voor wie</span> <i class="fa-regular fa-chevron-down" style="font-size: 0.65rem; margin-left: 0.15rem;"></i></a>
+      <div class="dropdown-menu">
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-lightbulb"></i><div class="item-text"><span class="item-title">Initiatiefnemers</span><span class="item-desc">Start en manage je wooninitiatief</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-landmark"></i><div class="item-text"><span class="item-title">Gemeenten</span><span class="item-desc">Versnel collectief wonen in uw gemeente</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-building"></i><div class="item-text"><span class="item-title">Woningcorporaties</span><span class="item-desc">Faciliteer bewonersinitiatieven</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-hard-hat"></i><div class="item-text"><span class="item-title">Ontwikkelaars</span><span class="item-desc">Vind bewonersgroepen voor uw locaties</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-compass-drafting"></i><div class="item-text"><span class="item-title">Experts</span><span class="item-desc">Word gevonden door initiatiefnemers</span></div></a>
+      </div>
+    </div>
+    <a href="#">Over ons</a>
+  </nav>
+  <div class="header-actions">
+    <a href="#" class="btn btn-secondary btn-small">Log in</a>
+    <a href="#" class="btn btn-primary btn-small">Gratis aanmelden</a>
+  </div>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="prikbord.html">Prikbord</a>
+  <span class="sep"><i class="fa-regular fa-chevron-right"></i></span>
+  <a href="prikbord.html">Leden gezocht</a>
+  <span class="sep"><i class="fa-regular fa-chevron-right"></i></span>
+  <span class="current">Wooncoöperatie zoekt 6 nieuwe leden</span>
+</div>
+
+<!-- DETAIL PAGE -->
+<div class="detail-page">
+
+  <!-- MAIN -->
+  <div class="detail-main">
+
+    <!-- Hero image -->
+    <div class="detail-hero-image" style="background-image: url('ASSETS/blob-6.png');">
+      <span class="cat-label cat-zoekt-leden"><i class="fa-regular fa-users"></i> Leden gezocht</span>
+    </div>
+
+    <!-- Header -->
+    <div class="detail-header">
+      <h1>Wooncoöperatie zoekt 6 nieuwe leden</h1>
+      <div class="detail-meta">
+        <span class="meta-item"><i class="fa-regular fa-location-dot"></i> Amsterdam · Amstelkwartier</span>
+        <span class="meta-divider"></span>
+        <span class="meta-item"><i class="fa-regular fa-calendar"></i> 15 feb 2026</span>
+        <span class="meta-divider"></span>
+        <span class="meta-item"><i class="fa-regular fa-eye"></i> 342 views</span>
+        <span class="meta-divider"></span>
+        <span class="meta-item"><i class="fa-regular fa-comment"></i> 18 reacties</span>
+      </div>
+      <div class="detail-tags">
+        <span class="woonvorm-tag">Wooncoöperatie</span>
+        <span class="tag-dark">Huur</span>
+        <span class="tag-dark">Amsterdam</span>
+        <span class="tag-dark">32 woningen</span>
+      </div>
+    </div>
+
+    <!-- Key facts -->
+    <div class="key-facts">
+      <div class="key-fact">
+        <div class="fact-value">€850</div>
+        <div class="fact-label">Huur vanaf / mnd</div>
+      </div>
+      <div class="key-fact">
+        <div class="fact-value">6</div>
+        <div class="fact-label">Plekken vrij</div>
+      </div>
+      <div class="key-fact">
+        <div class="fact-value">Q2 2027</div>
+        <div class="fact-label">Oplevering</div>
+      </div>
+      <div class="key-fact">
+        <div class="fact-value">32</div>
+        <div class="fact-label">Woningen totaal</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="detail-body">
+      <h2>Over deze oproep</h2>
+      <p>Wooncoöperatie De Nieuwe Meent zoekt 6 nieuwe leden voor ons woonproject in het Amstelkwartier. We bouwen aan een gemeenschap van 32 betaalbare huurwoningen, waar bewoners samen eigenaar zijn van het gebouw en de gemeenschappelijke ruimtes.</p>
+
+      <p>Onze wooncoöperatie is gebaseerd op principes van betaalbaarheid, duurzaamheid en gemeenschapszin. Het gebouw wordt ontworpen door Arons en Gelauff Architecten en krijgt een energielabel A+++.</p>
+
+      <h2>Wat bieden wij?</h2>
+      <ul>
+        <li>Betaalbare huurwoningen vanaf €850 per maand (incl. servicekosten)</li>
+        <li>Appartementen van 45 m² tot 95 m² — geschikt voor alleenstaanden, stellen en gezinnen</li>
+        <li>Gemeenschappelijke woonkamer, keuken, dakterras en werkplaats</li>
+        <li>Gedeelde tuin van 400 m² met moestuinbakken</li>
+        <li>Fietsenwerkplaats en deelautosysteem</li>
+        <li>Bewoners beslissen samen over het beheer via de coöperatie</li>
+      </ul>
+
+      <h2>Wie zoeken wij?</h2>
+      <p>We zoeken mensen die actief willen bijdragen aan de gemeenschap. Ervaring met collectief wonen is geen vereiste, maar je moet bereid zijn om je buren te leren kennen en mee te denken over het dagelijks beheer. We hechten waarde aan diversiteit in leeftijd, achtergrond en gezinssituatie.</p>
+
+      <p>Geïnteresseerd? Reageer op deze oproep of kom naar onze open dag op 8 maart 2026. We plannen dan een rondleiding op de bouwlocatie en een informele kennismaking met de huidige leden.</p>
+    </div>
+
+    <!-- Reactions -->
+    <div class="reactions-section">
+      <h2><i class="fa-regular fa-comments"></i> Reacties <span class="reactions-count">18</span></h2>
+
+      <div class="reaction-compose">
+        <div class="av"><i class="fa-regular fa-user"></i></div>
+        <div class="compose-input">
+          <textarea placeholder="Schrijf een reactie of stel een vraag..."></textarea>
+          <div class="compose-actions">
+            <button class="btn btn-primary btn-small">Reageer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reaction">
+        <div class="av" style="background-image: url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop&crop=face');"></div>
+        <div class="reaction-content">
+          <div class="reaction-author">
+            <strong>Lisa M.</strong>
+            <span>2 dagen geleden</span>
+          </div>
+          <div class="reaction-text">Super interessant! Zijn er ook woningen geschikt voor een gezin met 2 kinderen? En hoe zit het met de inschrijfprocedure — is er een wachtlijst?</div>
+          <div class="reaction-actions">
+            <a><i class="fa-regular fa-heart"></i> 4</a>
+            <a><i class="fa-regular fa-reply"></i> Reageer</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="reaction">
+        <div class="av" style="background-image: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&h=80&fit=crop&crop=face');"></div>
+        <div class="reaction-content">
+          <div class="reaction-author">
+            <strong>De Nieuwe Meent</strong>
+            <span style="color: var(--primary-red); font-weight: 500;">Plaatser</span>
+            <span>· 1 dag geleden</span>
+          </div>
+          <div class="reaction-text">Hi Lisa! Ja, we hebben appartementen tot 95 m² die prima geschikt zijn voor gezinnen. Er is geen wachtlijst, maar wel een kennismakingstraject. Kom gerust naar de open dag op 8 maart!</div>
+          <div class="reaction-actions">
+            <a><i class="fa-regular fa-heart"></i> 7</a>
+            <a><i class="fa-regular fa-reply"></i> Reageer</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="reaction">
+        <div class="av" style="background-image: url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face');"></div>
+        <div class="reaction-content">
+          <div class="reaction-author">
+            <strong>Robert J.</strong>
+            <span>3 dagen geleden</span>
+          </div>
+          <div class="reaction-text">Ik woon al 5 jaar in een wooncoöperatie en kan het iedereen aanraden. De Nieuwe Meent klinkt als een fantastisch project. Succes met de zoektocht!</div>
+          <div class="reaction-actions">
+            <a><i class="fa-regular fa-heart"></i> 12</a>
+            <a><i class="fa-regular fa-reply"></i> Reageer</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; padding-top: 0.5rem;">
+        <a href="#" class="btn btn-ghost btn-small">Bekijk alle 18 reacties <i class="fa-regular fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="detail-sidebar">
+
+    <!-- Linked project banner -->
+    <div class="linked-project">
+      <div class="lp-label"><i class="fa-regular fa-link"></i> Gekoppeld project</div>
+      <a href="#" class="lp-card">
+        <div class="lp-thumb" style="background-image: url('ASSETS/blob-3.png');"></div>
+        <div class="lp-info">
+          <h4>De Nieuwe Meent</h4>
+          <p>Wooncoöperatie · Amsterdam · Bouwfase</p>
+        </div>
+        <i class="fa-regular fa-arrow-right lp-arrow"></i>
+      </a>
+      <div class="lp-stats">
+        <span class="lp-stat"><strong>32</strong> woningen</span>
+        <span class="lp-stat"><strong>28</strong> leden</span>
+      </div>
+    </div>
+
+    <!-- Poster card -->
+    <div class="sidebar-poster">
+      <div class="poster-profile">
+        <div class="av" style="background-image: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&h=120&fit=crop&crop=face');"></div>
+        <div class="poster-info">
+          <strong>De Nieuwe Meent</strong>
+          <span>Wooncoöperatie · Amsterdam</span>
+        </div>
+      </div>
+      <div class="poster-stats">
+        <div class="stat"><div class="stat-val">3</div><div class="stat-label">Oproepen</div></div>
+        <div class="stat"><div class="stat-val">32</div><div class="stat-label">Leden</div></div>
+        <div class="stat"><div class="stat-val">2023</div><div class="stat-label">Lid sinds</div></div>
+      </div>
+      <div class="poster-actions">
+        <a href="#" class="btn btn-primary btn-small"><i class="fa-regular fa-paper-plane"></i> Stuur bericht</a>
+        <a href="#" class="btn btn-secondary btn-small"><i class="fa-regular fa-building"></i> Bekijk projectpagina</a>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="sidebar-details">
+      <h3>Details</h3>
+      <div class="detail-row">
+        <span class="label"><i class="fa-regular fa-house-chimney"></i> Woonvorm</span>
+        <span class="value">Wooncoöperatie</span>
+      </div>
+      <div class="detail-row">
+        <span class="label"><i class="fa-regular fa-location-dot"></i> Locatie</span>
+        <span class="value">Amsterdam</span>
+      </div>
+      <div class="detail-row">
+        <span class="label"><i class="fa-regular fa-map"></i> Wijk</span>
+        <span class="value">Amstelkwartier</span>
+      </div>
+      <div class="detail-row">
+        <span class="label"><i class="fa-regular fa-euro-sign"></i> Huurprijs</span>
+        <span class="value">Vanaf €850/mnd</span>
+      </div>
+      <div class="detail-row">
+        <span class="label"><i class="fa-regular fa-key"></i> Type</span>
+        <span class="value">Huur</span>
+      </div>
+      <div class="detail-row">
+        <span class="label"><i class="fa-regular fa-ruler-combined"></i> Oppervlakte</span>
+        <span class="value">45 – 95 m²</span>
+      </div>
+      <div class="detail-row">
+        <span class="label"><i class="fa-regular fa-calendar"></i> Oplevering</span>
+        <span class="value">Q2 2027</span>
+      </div>
+      <div class="detail-row">
+        <span class="label"><i class="fa-regular fa-users"></i> Plekken vrij</span>
+        <span class="value" style="color: var(--primary-red); font-weight: 700;">6</span>
+      </div>
+    </div>
+
+    <!-- Share -->
+    <div class="sidebar-share">
+      <p>Deel deze oproep</p>
+      <div class="share-buttons">
+        <a href="#" class="share-btn"><i class="fa-brands fa-whatsapp"></i></a>
+        <a href="#" class="share-btn"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#" class="share-btn"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="#" class="share-btn"><i class="fa-regular fa-envelope"></i></a>
+        <a href="#" class="share-btn"><i class="fa-regular fa-link"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RELATED ADS -->
+<div class="related-section">
+  <h2>Vergelijkbare oproepen</h2>
+  <div class="related-grid">
+    <a href="#" class="related-card">
+      <div class="rel-image" style="background-image: url('ASSETS/blob-2.png');">
+        <span class="cat-label cat-zoekt-leden"><i class="fa-regular fa-users"></i> Leden gezocht</span>
+      </div>
+      <div class="rel-body">
+        <div class="rel-title">Nog 4 plekken vrij!</div>
+        <div class="rel-meta"><i class="fa-regular fa-location-dot"></i> Den Bosch · CPO · Gisteren</div>
+      </div>
+    </a>
+    <a href="#" class="related-card">
+      <div class="rel-image" style="background-image: url('ASSETS/blob.png');">
+        <span class="cat-label cat-zoekt-groep"><i class="fa-regular fa-heart"></i> Groep gezocht</span>
+      </div>
+      <div class="rel-body">
+        <div class="rel-title">Zoeken woongroep in Utrecht</div>
+        <div class="rel-meta"><i class="fa-regular fa-location-dot"></i> Utrecht · 2 dagen</div>
+      </div>
+    </a>
+    <a href="#" class="related-card">
+      <div class="rel-image" style="background-image: url('ASSETS/blob-1.png');">
+        <span class="cat-label cat-locatie"><i class="fa-regular fa-map-pin"></i> Locatie aangeboden</span>
+      </div>
+      <div class="rel-body">
+        <div class="rel-title">Kavel Waalsprong: 2.400 m²</div>
+        <div class="rel-meta"><i class="fa-regular fa-location-dot"></i> Nijmegen · 5 dagen</div>
+      </div>
+    </a>
+    <a href="#" class="related-card">
+      <div class="rel-image" style="background-image: url('ASSETS/blob-3.png');">
+        <span class="cat-label cat-zoekt-locatie"><i class="fa-regular fa-location-crosshairs"></i> Locatie gezocht</span>
+      </div>
+      <div class="rel-body">
+        <div class="rel-title">Woongroep (8 pers.) zoekt locatie</div>
+        <div class="rel-meta"><i class="fa-regular fa-location-dot"></i> Haarlem · 1 week</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h3>CrowdBuilding</h3>
+      <p>De ultieme woonplek bouw je samen.</p>
+      <div class="footer-social">
+        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <a href="#">Hoe werkt het?</a>
+      <a href="#">Woonvormen</a>
+      <a href="#">Kennishub</a>
+      <a href="#">Over CrowdBuilding</a>
+    </div>
+    <div class="footer-col">
+      <h4>Meedoen</h4>
+      <a href="homepage-v6-drie-lagen.html">Projecten</a>
+      <a href="prikbord.html">Prikbord</a>
+      <a href="#">Community</a>
+      <a href="#">Plaats een oproep</a>
+    </div>
+    <div class="footer-col">
+      <h4>Professionals</h4>
+      <a href="#">Voor gemeenten</a>
+      <a href="#">Voor corporaties</a>
+      <a href="#">Voor ontwikkelaars</a>
+      <a href="#">Voor experts</a>
+    </div>
+  </div>
+  <div style="max-width: 72rem; margin: 2rem auto 0; font-size: 0.8rem; color: var(--gray-900); display: flex; justify-content: space-between;">
+    <span>Copyright © 2026 CrowdBuilding</span>
+    <span><a href="#" style="color: var(--gray-900);">Privacyverklaring</a> · <a href="#" style="color: var(--gray-900);">Algemene voorwaarden</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrowdBuilding — Plaats een oproep</title>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;600;700&family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/c932afa993.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --primary-red: #ff5c54;
+    --primary-blue: #130f33;
+    --sunlit-yellow: #ffca45;
+    --fine-pink: #ffcbe1;
+    --semantic-green: #7ad491;
+    --gray-900: #313131;
+    --gray-300: #c1c1c1;
+    --gray-200: #d9d9d9;
+    --gray-100: #f6f6f6;
+    --shades-beige-100: #faf8f4;
+    --shades-blue-50: #e8e7ed;
+    --shades-blue-300: #6b6880;
+    --shades-yellow-100: #fff8e6;
+    --shades-red-100: #fff0ef;
+
+    --cat-zoekt-groep: var(--fine-pink);
+    --cat-zoekt-groep-text: #8b2252;
+    --cat-zoekt-leden: var(--sunlit-yellow);
+    --cat-zoekt-leden-text: var(--primary-blue);
+    --cat-locatie: #d4edda;
+    --cat-locatie-text: #1b5e20;
+    --cat-zoekt-locatie: var(--shades-blue-50);
+    --cat-zoekt-locatie-text: #3730a3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Albert Sans', sans-serif; color: var(--primary-blue); background: #fff; line-height: 1.6; }
+
+  /* ===== MODAL OVERLAY ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(19,15,51,0.4);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .modal {
+    background: #fff; border-radius: 20px; width: 100%; max-width: 640px;
+    max-height: calc(100vh - 4rem); display: flex; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(19,15,51,0.18);
+    animation: slideUp 0.3s ease;
+    overflow: hidden;
+  }
+
+  /* ===== MODAL HEADER ===== */
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--gray-200);
+    flex-shrink: 0;
+  }
+  .modal-header h2 {
+    font-family: 'Funnel Display', serif; font-size: 1.25rem; font-weight: 700;
+  }
+  .modal-close {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%; border: none;
+    background: var(--gray-100); cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-size: 0.9rem; color: var(--primary-blue);
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--gray-200); }
+
+  /* ===== STEPS INDICATOR ===== */
+  .steps-indicator {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    padding: 1rem 1.75rem 0; flex-shrink: 0;
+  }
+  .step-dot {
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .step-dot .dot {
+    width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; color: var(--gray-300);
+    transition: all 0.3s;
+  }
+  .step-dot.active .dot {
+    background: var(--primary-blue); border-color: var(--primary-blue); color: #fff;
+  }
+  .step-dot.done .dot {
+    background: var(--semantic-green); border-color: var(--semantic-green); color: #fff;
+  }
+  .step-dot .step-label {
+    font-size: 0.75rem; font-weight: 600; color: var(--gray-300);
+    transition: color 0.3s;
+  }
+  .step-dot.active .step-label, .step-dot.done .step-label { color: var(--primary-blue); }
+  .step-connector {
+    width: 2rem; height: 2px; background: var(--gray-200); flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .step-connector.done { background: var(--semantic-green); }
+
+  /* ===== MODAL BODY ===== */
+  .modal-body {
+    flex: 1; overflow-y: auto; padding: 1.5rem 1.75rem;
+  }
+
+  /* ===== MODAL FOOTER ===== */
+  .modal-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.75rem; border-top: 1px solid var(--gray-200);
+    flex-shrink: 0;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.65rem 1.5rem; border-radius: 1.875rem; font-weight: 600;
+    font-size: 0.9rem; text-decoration: none; border: 2px solid transparent;
+    cursor: pointer; transition: all 0.2s; font-family: 'Albert Sans', sans-serif;
+  }
+  .btn-primary { background: var(--primary-red); color: #fff; border-color: var(--primary-red); }
+  .btn-primary:hover { background: #e54e47; }
+  .btn-secondary { background: transparent; color: var(--primary-blue); border-color: var(--gray-200); }
+  .btn-secondary:hover { border-color: var(--primary-blue); }
+  .btn-ghost { background: transparent; color: var(--shades-blue-300); border: none; padding: 0.65rem 0.75rem; }
+  .btn-ghost:hover { color: var(--primary-blue); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ===== STEP PANELS ===== */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; animation: fadeIn 0.25s ease; }
+
+  /* ===== STEP 1: TYPE KEUZE ===== */
+  .type-intro {
+    text-align: center; margin-bottom: 1.5rem;
+  }
+  .type-intro h3 {
+    font-family: 'Funnel Display', serif; font-size: 1.15rem; font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .type-intro p { font-size: 0.88rem; color: var(--shades-blue-300); }
+
+  .type-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+  }
+  .type-card {
+    border: 2px solid var(--gray-200); border-radius: 16px; padding: 1.25rem;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+    position: relative;
+  }
+  .type-card:hover { border-color: var(--primary-blue); }
+  .type-card.selected { border-color: var(--primary-blue); background: var(--shades-blue-50); }
+  .type-card .type-icon {
+    width: 3rem; height: 3rem; border-radius: 12px; margin: 0 auto 0.6rem;
+    display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+  }
+  .type-card:nth-child(1) .type-icon { background: var(--cat-zoekt-groep); color: var(--cat-zoekt-groep-text); }
+  .type-card:nth-child(2) .type-icon { background: #FF807A; color: #fff; }
+  .type-card:nth-child(3) .type-icon { background: var(--cat-locatie); color: var(--cat-locatie-text); }
+  .type-card:nth-child(4) .type-icon { background: var(--shades-yellow-100); color: var(--primary-blue); }
+  .type-card .type-name {
+    font-weight: 700; font-size: 0.9rem; margin-bottom: 0.15rem;
+  }
+  .type-card .type-desc {
+    font-size: 0.75rem; color: var(--shades-blue-300); line-height: 1.4;
+  }
+  .type-card .type-price {
+    display: inline-block; margin-top: 0.5rem; padding: 0.15rem 0.6rem;
+    border-radius: 1rem; font-size: 0.68rem; font-weight: 700;
+  }
+  .type-price.free { background: #e8f5e9; color: #2e7d32; }
+  .type-price.paid { background: var(--shades-yellow-100); color: var(--primary-blue); }
+  .type-card .check-mark {
+    position: absolute; top: 0.6rem; right: 0.6rem;
+    width: 1.25rem; height: 1.25rem; border-radius: 50%;
+    background: var(--primary-blue); color: #fff;
+    display: none; align-items: center; justify-content: center; font-size: 0.6rem;
+  }
+  .type-card.selected .check-mark { display: flex; }
+
+  .paywall-banner {
+    display: none; margin-top: 1rem; padding: 0.85rem 1rem; border-radius: 12px;
+    background: var(--shades-yellow-100); border: 1px solid var(--sunlit-yellow);
+    font-size: 0.82rem; color: var(--primary-blue); line-height: 1.5;
+  }
+  .paywall-banner.visible { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .paywall-banner i { color: var(--sunlit-yellow); font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .paywall-banner a { color: var(--primary-red); font-weight: 600; }
+
+  /* ===== STEP 2: FORMULIER ===== */
+  .form-section {
+    margin-bottom: 1.5rem;
+  }
+  .form-section-title {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--shades-blue-300); margin-bottom: 0.6rem;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+  .form-group label {
+    display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.3rem;
+  }
+  .form-group label .optional { font-weight: 400; color: var(--gray-300); font-size: 0.75rem; }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%; border: 1px solid var(--gray-200); border-radius: 10px;
+    padding: 0.6rem 0.85rem; font-family: inherit; font-size: 0.88rem;
+    color: var(--primary-blue); outline: none; transition: border-color 0.2s;
+    background: #fff;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--primary-blue);
+  }
+  .form-textarea { resize: vertical; min-height: 100px; }
+  .form-select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6880' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; padding-right: 2.25rem; }
+
+  .form-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+  }
+
+  .category-pills {
+    display: flex; gap: 0.4rem; flex-wrap: wrap;
+  }
+  .cat-pill {
+    padding: 0.4rem 0.85rem; border-radius: 2rem; font-size: 0.82rem; font-weight: 500;
+    border: 2px solid var(--gray-200); background: #fff; color: var(--primary-blue);
+    cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.3rem;
+  }
+  .cat-pill:hover { border-color: var(--primary-blue); }
+  .cat-pill.active { border-color: var(--primary-blue); background: var(--primary-blue); color: #fff; }
+  .cat-pill i { font-size: 0.72rem; }
+
+  .toggle-group {
+    display: flex; gap: 0.4rem;
+  }
+  .toggle-btn {
+    padding: 0.45rem 1rem; border-radius: 2rem; font-size: 0.82rem; font-weight: 600;
+    border: 2px solid var(--gray-200); background: #fff; color: var(--primary-blue);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .toggle-btn:hover { border-color: var(--primary-blue); }
+  .toggle-btn.active { background: var(--primary-blue); color: #fff; border-color: var(--primary-blue); }
+
+  /* Photo upload */
+  .photo-upload {
+    border: 2px dashed var(--gray-200); border-radius: 12px; padding: 1.5rem;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .photo-upload:hover { border-color: var(--primary-blue); background: var(--gray-100); }
+  .photo-upload i { font-size: 1.5rem; color: var(--gray-300); margin-bottom: 0.4rem; }
+  .photo-upload p { font-size: 0.82rem; color: var(--shades-blue-300); }
+  .photo-upload .upload-hint { font-size: 0.72rem; color: var(--gray-300); margin-top: 0.15rem; }
+
+  /* ===== STEP 3: PREVIEW ===== */
+  .preview-section { margin-bottom: 1.5rem; }
+  .preview-section h3 {
+    font-family: 'Funnel Display', serif; font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .preview-card {
+    border: 1px solid var(--gray-200); border-radius: 16px; overflow: hidden;
+    background: #fff; max-width: 280px;
+  }
+  .preview-card .prev-image {
+    height: 100px; background: var(--shades-yellow-100);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .preview-card .prev-image.has-cat::before {
+    content: attr(data-cat); position: absolute; top: 0.5rem; left: 0.5rem;
+    padding: 0.15rem 0.55rem; border-radius: 2rem; font-size: 0.62rem; font-weight: 600;
+  }
+  .preview-card .prev-image i { font-size: 1.25rem; color: var(--gray-300); }
+  .preview-card .prev-body {
+    padding: 0.85rem; background: var(--shades-yellow-100);
+  }
+  .preview-card .prev-title {
+    font-family: 'Funnel Display', serif; font-size: 0.9rem; font-weight: 700;
+    margin-bottom: 0.15rem; line-height: 1.25;
+  }
+  .preview-card .prev-meta {
+    font-size: 0.7rem; color: var(--shades-blue-300); margin-bottom: 0.3rem;
+  }
+  .preview-card .prev-excerpt {
+    font-size: 0.75rem; color: var(--gray-900); line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .preview-card .prev-tags {
+    display: flex; gap: 0.25rem; margin-top: 0.4rem;
+  }
+  .preview-card .prev-tags span {
+    padding: 0.1rem 0.45rem; border-radius: 1rem; font-size: 0.6rem; font-weight: 600;
+    background: #FFCA45; color: var(--primary-blue);
+  }
+
+  .contact-confirm {
+    background: var(--gray-100); border-radius: 12px; padding: 1rem;
+  }
+  .contact-confirm h4 {
+    font-size: 0.82rem; font-weight: 700; margin-bottom: 0.5rem;
+  }
+  .contact-row {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.85rem; margin-bottom: 0.35rem;
+  }
+  .contact-row i { color: var(--shades-blue-300); font-size: 0.78rem; width: 1rem; text-align: center; }
+
+  .checkout-banner {
+    display: none; margin-top: 1rem; padding: 1.25rem;
+    border-radius: 16px; background: var(--primary-blue);
+    color: #fff; text-align: center;
+  }
+  .checkout-banner.visible { display: block; }
+  .checkout-banner h4 {
+    font-family: 'Funnel Display', serif; font-size: 1.05rem; font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .checkout-banner p { font-size: 0.82rem; opacity: 0.7; margin-bottom: 0.75rem; }
+  .checkout-banner .trial-badge {
+    display: inline-block; padding: 0.2rem 0.75rem; border-radius: 1rem;
+    background: var(--sunlit-yellow); color: var(--primary-blue);
+    font-size: 0.72rem; font-weight: 700; margin-bottom: 0.75rem;
+  }
+  .checkout-banner .btn-checkout {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.65rem 2rem; border-radius: 1.875rem; font-weight: 700;
+    font-size: 0.95rem; background: #fff; color: var(--primary-blue);
+    border: none; cursor: pointer; transition: all 0.2s; font-family: 'Albert Sans', sans-serif;
+  }
+  .checkout-banner .btn-checkout:hover { background: var(--shades-yellow-100); }
+
+  /* ===== SUCCESS STATE ===== */
+  .success-panel {
+    display: none; text-align: center; padding: 2rem 1rem;
+  }
+  .success-panel.active { display: block; animation: fadeIn 0.3s ease; }
+  .success-icon {
+    width: 4rem; height: 4rem; border-radius: 50%; background: #e8f5e9;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; color: #2e7d32; margin: 0 auto 1rem;
+  }
+  .success-panel h3 {
+    font-family: 'Funnel Display', serif; font-size: 1.35rem; font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .success-panel p { font-size: 0.92rem; color: var(--shades-blue-300); max-width: 24rem; margin: 0 auto; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .modal-overlay { padding: 0; }
+    .modal { max-height: 100vh; border-radius: 0; }
+    .type-cards { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" onclick="event.stopPropagation()">
+
+    <!-- HEADER -->
+    <div class="modal-header">
+      <h2>Plaats een oproep</h2>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-regular fa-xmark"></i></button>
+    </div>
+
+    <!-- STEPS INDICATOR -->
+    <div class="steps-indicator">
+      <div class="step-dot active" id="stepDot1">
+        <span class="dot">1</span>
+        <span class="step-label">Type</span>
+      </div>
+      <div class="step-connector" id="conn1"></div>
+      <div class="step-dot" id="stepDot2">
+        <span class="dot">2</span>
+        <span class="step-label">Inhoud</span>
+      </div>
+      <div class="step-connector" id="conn2"></div>
+      <div class="step-dot" id="stepDot3">
+        <span class="dot">3</span>
+        <span class="step-label">Publiceer</span>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="modal-body">
+
+      <!-- ========== STEP 1: WIE BEN JE? ========== -->
+      <div class="step-panel active" id="step1">
+        <div class="type-intro">
+          <h3>Wat wil je plaatsen?</h3>
+          <p>Kies het type oproep dat het best bij je past.</p>
+        </div>
+
+        <div class="type-cards">
+          <div class="type-card" onclick="selectType(this, 'groep-gezocht')" data-cat="groep-gezocht">
+            <span class="check-mark"><i class="fa-solid fa-check"></i></span>
+            <div class="type-icon"><i class="fa-regular fa-heart"></i></div>
+            <div class="type-name">Ik zoek een groep</div>
+            <div class="type-desc">Je zoekt als individu of huishouden een initiatief om bij aan te sluiten</div>
+            <span class="type-price free">Gratis</span>
+          </div>
+
+          <div class="type-card" onclick="selectType(this, 'leden-gezocht')" data-cat="leden-gezocht">
+            <span class="check-mark"><i class="fa-solid fa-check"></i></span>
+            <div class="type-icon"><i class="fa-regular fa-users"></i></div>
+            <div class="type-name">Wij zoeken leden</div>
+            <div class="type-desc">Jullie woongroep, coöperatie of CPO zoekt nieuwe deelnemers</div>
+            <span class="type-price free">Gratis</span>
+          </div>
+
+          <div class="type-card" onclick="selectType(this, 'locatie-aangeboden')" data-cat="locatie-aangeboden">
+            <span class="check-mark"><i class="fa-solid fa-check"></i></span>
+            <div class="type-icon"><i class="fa-regular fa-map-pin"></i></div>
+            <div class="type-name">Locatie aanbieden</div>
+            <div class="type-desc">Gemeente of corporatie met een kavel of pand voor collectief wonen</div>
+            <span class="type-price free">Gratis</span>
+          </div>
+
+          <div class="type-card" onclick="selectType(this, 'zakelijk')" data-cat="zakelijk">
+            <span class="check-mark"><i class="fa-solid fa-check"></i></span>
+            <div class="type-icon"><i class="fa-regular fa-briefcase"></i></div>
+            <div class="type-name">Zakelijke oproep</div>
+            <div class="type-desc">Projectontwikkelaar, makelaar of andere commerciële partij</div>
+            <span class="type-price paid">€49/mnd</span>
+          </div>
+        </div>
+
+        <div class="paywall-banner" id="paywallBanner">
+          <i class="fa-regular fa-circle-info"></i>
+          <div>
+            <strong>Zakelijke oproepen kosten €49 per maand.</strong><br>
+            Je kunt <strong>30 dagen gratis</strong> uitproberen — geen betaalgegevens nodig.
+            <a href="#">Bekijk voorwaarden →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== STEP 2: INHOUD ========== -->
+      <div class="step-panel" id="step2">
+
+        <div class="form-section">
+          <div class="form-section-title">Categorie</div>
+          <div class="category-pills" id="categoryPills">
+            <span class="cat-pill" data-cat="groep-gezocht" onclick="selectCat(this)"><i class="fa-regular fa-heart"></i> Groep gezocht</span>
+            <span class="cat-pill" data-cat="leden-gezocht" onclick="selectCat(this)"><i class="fa-regular fa-users"></i> Leden gezocht</span>
+            <span class="cat-pill" data-cat="locatie-aangeboden" onclick="selectCat(this)"><i class="fa-regular fa-map-pin"></i> Locatie aangeboden</span>
+            <span class="cat-pill" data-cat="locatie-gezocht" onclick="selectCat(this)"><i class="fa-regular fa-location-crosshairs"></i> Locatie gezocht</span>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Basis</div>
+          <div class="form-group">
+            <label>Titel</label>
+            <input class="form-input" type="text" id="fieldTitle" placeholder="bv. Wooncoöperatie zoekt 6 nieuwe leden">
+          </div>
+          <div class="form-group">
+            <label>Beschrijving</label>
+            <textarea class="form-textarea" id="fieldDesc" placeholder="Vertel meer over je oproep. Wat zoek je? Wat bied je? Wie zijn jullie?"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Stad / Gemeente</label>
+              <input class="form-input" type="text" id="fieldCity" placeholder="bv. Amsterdam">
+            </div>
+            <div class="form-group">
+              <label>Wijk <span class="optional">optioneel</span></label>
+              <input class="form-input" type="text" id="fieldDistrict" placeholder="bv. Amstelkwartier">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Provincie</label>
+            <select class="form-select" id="fieldProvince">
+              <option value="">Kies provincie...</option>
+              <option>Noord-Holland</option>
+              <option>Zuid-Holland</option>
+              <option>Utrecht</option>
+              <option>Noord-Brabant</option>
+              <option>Gelderland</option>
+              <option>Groningen</option>
+              <option>Overijssel</option>
+              <option>Limburg</option>
+              <option>Friesland</option>
+              <option>Drenthe</option>
+              <option>Zeeland</option>
+              <option>Flevoland</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section" id="detailsSection">
+          <div class="form-section-title">Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Woonvorm <span class="optional">optioneel</span></label>
+              <select class="form-select" id="fieldWoonvorm">
+                <option value="">Kies woonvorm...</option>
+                <option>CPO</option>
+                <option>Wooncoöperatie</option>
+                <option>Woongroep</option>
+                <option>Knarrenhof</option>
+                <option>Ecovillage</option>
+                <option>Tiny House</option>
+                <option>MO</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Huur / Koop <span class="optional">optioneel</span></label>
+              <div class="toggle-group" id="toggleHuurKoop">
+                <span class="toggle-btn" onclick="selectToggle(this, 'huur')">Huur</span>
+                <span class="toggle-btn" onclick="selectToggle(this, 'koop')">Koop</span>
+                <span class="toggle-btn" onclick="selectToggle(this, 'sociale-huur')">Sociale huur</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prijsindicatie <span class="optional">optioneel</span></label>
+              <input class="form-input" type="text" id="fieldPrice" placeholder="bv. vanaf €850/mnd">
+            </div>
+            <div class="form-group">
+              <label>Aantal woningen / plekken <span class="optional">optioneel</span></label>
+              <input class="form-input" type="text" id="fieldUnits" placeholder="bv. 6 plekken vrij">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Oppervlakte <span class="optional">optioneel</span></label>
+              <input class="form-input" type="text" id="fieldArea" placeholder="bv. 45–95 m²">
+            </div>
+            <div class="form-group">
+              <label>Oplevering <span class="optional">optioneel</span></label>
+              <input class="form-input" type="text" id="fieldDelivery" placeholder="bv. Q2 2027">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Foto</div>
+          <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+            <i class="fa-regular fa-cloud-arrow-up"></i>
+            <p>Klik of sleep een foto hierheen</p>
+            <div class="upload-hint">JPG, PNG. Max 5MB. Zonder foto wordt het een tekst-kaart.</div>
+          </div>
+          <input type="file" id="photoInput" accept="image/*" style="display: none;">
+        </div>
+
+      </div>
+
+      <!-- ========== STEP 3: VOORVERTONING ========== -->
+      <div class="step-panel" id="step3">
+
+        <div class="preview-section">
+          <h3>Zo ziet je oproep eruit</h3>
+          <div class="preview-card" id="previewCard">
+            <div class="prev-image has-cat" id="prevImage" data-cat="">
+              <i class="fa-regular fa-image"></i>
+            </div>
+            <div class="prev-body">
+              <div class="prev-title" id="prevTitle">Je titel hier...</div>
+              <div class="prev-meta" id="prevMeta"><i class="fa-regular fa-location-dot"></i> Locatie</div>
+              <div class="prev-excerpt" id="prevExcerpt">Je beschrijving verschijnt hier...</div>
+              <div class="prev-tags" id="prevTags"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-section">
+          <h3>Contactgegevens</h3>
+          <div class="contact-confirm">
+            <div class="contact-row"><i class="fa-regular fa-user"></i> <span id="contactName">Je naam</span></div>
+            <div class="contact-row"><i class="fa-regular fa-envelope"></i> <span id="contactEmail">je@email.nl</span></div>
+          </div>
+        </div>
+
+        <div class="checkout-banner" id="checkoutBanner">
+          <span class="trial-badge"><i class="fa-regular fa-gift"></i> 30 dagen gratis</span>
+          <h4>Start je gratis proefperiode</h4>
+          <p>Na 30 dagen kost een zakelijke oproep €49/maand. Je kunt op elk moment opzeggen.</p>
+          <button class="btn-checkout" onclick="publishAd()">
+            <i class="fa-regular fa-rocket"></i> Start proefperiode & publiceer
+          </button>
+        </div>
+      </div>
+
+      <!-- ========== SUCCESS ========== -->
+      <div class="success-panel" id="successPanel">
+        <div class="success-icon"><i class="fa-regular fa-check"></i></div>
+        <h3>Je oproep is geplaatst!</h3>
+        <p>Je oproep is nu zichtbaar op het prikbord. Je ontvangt een e-mail als iemand reageert.</p>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="modal-footer" id="modalFooter">
+      <button class="btn btn-ghost" id="btnPrev" onclick="prevStep()" style="visibility: hidden;">
+        <i class="fa-regular fa-arrow-left"></i> Vorige
+      </button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextStep()" disabled>
+        Volgende <i class="fa-regular fa-arrow-right"></i>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let currentStep = 1;
+  let selectedType = null;
+  let selectedCat = null;
+  let selectedHuurKoop = null;
+  let isPaid = false;
+
+  // === TYPE SELECTION (Step 1) ===
+  function selectType(el, type) {
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedType = type;
+    isPaid = (type === 'zakelijk');
+
+    // Show/hide paywall banner
+    document.getElementById('paywallBanner').classList.toggle('visible', isPaid);
+
+    // Auto-map type → category
+    const catMap = {
+      'groep-gezocht': 'groep-gezocht',
+      'leden-gezocht': 'leden-gezocht',
+      'locatie-aangeboden': 'locatie-aangeboden',
+      'zakelijk': null
+    };
+    if (catMap[type]) {
+      selectedCat = catMap[type];
+    }
+
+    // Enable next button
+    document.getElementById('btnNext').disabled = false;
+  }
+
+  // === CATEGORY PILLS (Step 2) ===
+  function selectCat(el) {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    selectedCat = el.dataset.cat;
+  }
+
+  // === TOGGLE BUTTONS ===
+  function selectToggle(el, value) {
+    el.parentElement.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedHuurKoop = value;
+  }
+
+  // === STEP NAVIGATION ===
+  function goToStep(step) {
+    currentStep = step;
+
+    // Update panels
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step' + step).classList.add('active');
+    document.getElementById('successPanel').classList.remove('active');
+
+    // Update step dots
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById('stepDot' + i);
+      dot.classList.remove('active', 'done');
+      if (i < step) dot.classList.add('done');
+      if (i === step) dot.classList.add('active');
+    }
+    // Connectors
+    document.getElementById('conn1').classList.toggle('done', step > 1);
+    document.getElementById('conn2').classList.toggle('done', step > 2);
+
+    // Footer buttons
+    document.getElementById('btnPrev').style.visibility = step === 1 ? 'hidden' : 'visible';
+
+    if (step === 2) {
+      // Pre-select category pill based on step 1
+      if (selectedCat) {
+        document.querySelectorAll('.cat-pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.cat === selectedCat);
+        });
+      }
+      document.getElementById('btnNext').disabled = false;
+      document.getElementById('btnNext').innerHTML = 'Volgende <i class="fa-regular fa-arrow-right"></i>';
+    }
+
+    if (step === 3) {
+      buildPreview();
+      document.getElementById('checkoutBanner').classList.toggle('visible', isPaid);
+      if (isPaid) {
+        document.getElementById('btnNext').style.display = 'none';
+      } else {
+        document.getElementById('btnNext').style.display = '';
+        document.getElementById('btnNext').innerHTML = '<i class="fa-regular fa-rocket"></i> Publiceer oproep';
+        document.getElementById('btnNext').disabled = false;
+      }
+    }
+
+    // Scroll body to top
+    document.querySelector('.modal-body').scrollTop = 0;
+  }
+
+  function nextStep() {
+    if (currentStep === 3) {
+      publishAd();
+      return;
+    }
+    goToStep(currentStep + 1);
+  }
+  function prevStep() {
+    if (currentStep > 1) goToStep(currentStep - 1);
+  }
+
+  // === BUILD PREVIEW ===
+  function buildPreview() {
+    const title = document.getElementById('fieldTitle').value || 'Je titel hier...';
+    const desc = document.getElementById('fieldDesc').value || 'Je beschrijving verschijnt hier...';
+    const city = document.getElementById('fieldCity').value;
+    const district = document.getElementById('fieldDistrict').value;
+    const woonvorm = document.getElementById('fieldWoonvorm').value;
+
+    document.getElementById('prevTitle').textContent = title;
+    document.getElementById('prevExcerpt').textContent = desc;
+    document.getElementById('prevMeta').innerHTML = '<i class="fa-regular fa-location-dot"></i> ' +
+      (city ? city + (district ? ' · ' + district : '') : 'Locatie');
+
+    // Tags
+    const tagsEl = document.getElementById('prevTags');
+    tagsEl.innerHTML = '';
+    if (woonvorm) tagsEl.innerHTML += '<span>' + woonvorm + '</span>';
+    if (selectedHuurKoop) tagsEl.innerHTML += '<span>' + selectedHuurKoop.charAt(0).toUpperCase() + selectedHuurKoop.slice(1).replace('-', ' ') + '</span>';
+
+    // Contact
+    document.getElementById('contactName').textContent = 'Brian Haccou';
+    document.getElementById('contactEmail').textContent = 'brian@crowdbuilding.com';
+  }
+
+  // === PUBLISH ===
+  function publishAd() {
+    // Hide all step panels and footer
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('successPanel').classList.add('active');
+    document.getElementById('modalFooter').style.display = 'none';
+    document.querySelector('.steps-indicator').style.display = 'none';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').style.display = 'none';
+  }
+</script>
+
+</body>
+</html>

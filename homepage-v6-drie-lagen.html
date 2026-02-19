@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrowdBuilding — Homepage v6 (3 lagen)</title>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;600;700&family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/c932afa993.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --primary-red: #ff5c54;
+    --primary-blue: #130f33;
+    --sunlit-yellow: #ffca45;
+    --fine-pink: #ffcbe1;
+    --semantic-green: #7ad491;
+    --gray-900: #313131;
+    --gray-300: #c1c1c1;
+    --gray-200: #d9d9d9;
+    --gray-100: #f6f6f6;
+    --shades-beige-100: #faf8f4;
+    --shades-blue-50: #e8e7ed;
+    --shades-blue-300: #6b6880;
+    --shades-yellow-100: #fff8e6;
+    --shades-red-100: #fff0ef;
+    --border-radius-image: 1.25rem;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Albert Sans', sans-serif;
+    color: var(--primary-blue);
+    background: #faf8f4;
+    line-height: 1.6;
+  }
+
+  /* ===== ANNOTATION SYSTEM ===== */
+  .annotation {
+    background: #fffde7; border-left: 4px solid var(--sunlit-yellow);
+    padding: 1rem 1.5rem; margin: 0.5rem 2rem; font-size: 0.85rem; color: #5d4e00;
+    border-radius: 0 0.75rem 0.75rem 0; max-width: 72rem; margin-left: auto; margin-right: auto;
+  }
+  .annotation strong { color: #3d3400; }
+  .annotation .label {
+    display: inline-block; background: var(--sunlit-yellow); color: var(--primary-blue);
+    font-weight: 700; font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 1rem;
+    margin-right: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .annotation-section {
+    background: linear-gradient(135deg, #f0e6ff 0%, #e6f0ff 100%);
+    border-left: 4px solid #7c3aed; color: #3b1f7a; padding: 1.25rem 1.5rem;
+    margin: 2rem auto; max-width: 72rem; border-radius: 0 0.75rem 0.75rem 0;
+  }
+  .annotation-section strong { color: #2d1660; }
+  .annotation-section .section-num {
+    display: inline-block; background: #7c3aed; color: #fff; font-weight: 700;
+    width: 1.5rem; height: 1.5rem; line-height: 1.5rem; text-align: center;
+    border-radius: 50%; margin-right: 0.5rem; font-size: 0.8rem;
+  }
+  /* Layer tags in annotations */
+  .layer-tag {
+    display: inline-block; padding: 0.1rem 0.5rem; border-radius: 1rem;
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; margin-left: 0.5rem; vertical-align: middle;
+  }
+  .layer-tag.lt-project { background: #818cf8; color: #fff; }
+  .layer-tag.lt-prikbord { background: var(--sunlit-yellow); color: var(--primary-blue); }
+  .layer-tag.lt-community { background: #f472b6; color: #fff; }
+
+  /* ===== TOGGLE ===== */
+  .toggle-bar {
+    position: sticky; top: 0; z-index: 100; background: var(--primary-blue);
+    color: #fff; padding: 0.6rem 2rem; display: flex; align-items: center;
+    justify-content: center; gap: 1rem; font-size: 0.85rem;
+  }
+  .toggle-bar button {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; padding: 0.35rem 1rem; border-radius: 1.875rem; cursor: pointer;
+    font-family: inherit; font-size: 0.8rem; transition: all 0.2s;
+  }
+  .toggle-bar button:hover, .toggle-bar button.active { background: #fff; color: var(--primary-blue); }
+  .toggle-bar .page-btn { margin-left: 1.5rem; border-color: var(--sunlit-yellow); color: var(--sunlit-yellow); }
+  .toggle-bar .page-btn:hover, .toggle-bar .page-btn.active { background: var(--sunlit-yellow); color: var(--primary-blue); }
+  .annotations-hidden .annotation, .annotations-hidden .annotation-section { display: none; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== HEADER ===== */
+  header {
+    height: 4.75rem; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; border-bottom: 1px solid var(--gray-200); background: #faf8f4;
+    position: sticky; top: 2.2rem; z-index: 50;
+  }
+  .logo { font-family: 'Funnel Display', serif; font-weight: 700; font-size: 1.5rem; color: var(--primary-blue); text-decoration: none; }
+  nav { display: flex; gap: 1.75rem; align-items: center; }
+  nav a { text-decoration: none; color: var(--primary-blue); font-weight: 500; font-size: 0.95rem; transition: opacity 0.2s; }
+  nav a:hover { opacity: 0.7; }
+  .header-actions { display: flex; gap: 0.75rem; }
+
+  /* Dropdown */
+  .nav-dropdown { position: relative; }
+  .nav-dropdown > a { display: flex; align-items: center; gap: 0.3rem; }
+  .dropdown-menu {
+    position: absolute; top: 100%; left: -1rem; margin-top: 0.75rem;
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 1rem;
+    padding: 0.5rem; min-width: 240px; box-shadow: 0 8px 32px rgba(19,15,51,0.1);
+    opacity: 0; pointer-events: none; transform: translateY(-4px); transition: all 0.2s;
+  }
+  .nav-dropdown:hover .dropdown-menu { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .dropdown-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.75rem 1rem; border-radius: 0.75rem; text-decoration: none; color: var(--primary-blue); transition: background 0.15s;
+  }
+  .dropdown-item:hover { background: var(--gray-100); }
+  .dropdown-item i { font-size: 1rem; width: 1.25rem; text-align: center; color: var(--primary-red); }
+  .dropdown-item .item-text { display: flex; flex-direction: column; }
+  .dropdown-item .item-title { font-weight: 600; font-size: 0.9rem; }
+  .dropdown-item .item-desc { font-size: 0.75rem; color: var(--gray-900); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.6rem 1.5rem; border-radius: 1.875rem; font-family: inherit;
+    font-weight: 600; font-size: 0.9rem; cursor: pointer; text-decoration: none;
+    transition: all 0.2s; border: 2px solid transparent; white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary-red); color: #fff; border-color: var(--primary-red); }
+  .btn-primary:hover { background: #e04e47; border-color: #e04e47; }
+  .btn-secondary { background: transparent; color: var(--primary-blue); border-color: var(--primary-blue); }
+  .btn-secondary:hover { background: var(--primary-blue); color: #fff; }
+  .btn-ghost { background: transparent; color: var(--primary-blue); border: none; padding: 0.6rem 0.75rem; }
+  .btn-small { padding: 0.4rem 1rem; font-size: 0.8rem; }
+  .btn-white { background: #fff; color: var(--primary-blue); border-color: #fff; }
+  .btn-white:hover { background: var(--gray-100); }
+  .btn-yellow { background: var(--sunlit-yellow); color: var(--primary-blue); border-color: var(--sunlit-yellow); }
+  .btn-yellow:hover { background: #f0bc30; border-color: #f0bc30; }
+  .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.3); }
+  .btn-outline-light:hover { background: rgba(255,255,255,0.1); }
+
+  /* ===== HERO ===== */
+  .hero { padding: 3rem 2rem 2rem; text-align: center; max-width: 52rem; margin: 0 auto; }
+  .hero h1 { font-family: 'Funnel Display', serif; font-size: 3rem; font-weight: 700; line-height: 1.15; margin-bottom: 1rem; }
+  .hero h1 .highlight { color: var(--primary-red); }
+  .hero p { font-size: 1.15rem; color: var(--gray-900); max-width: 38rem; margin: 0 auto 1.5rem; }
+
+  .search-sub {
+    display: flex; justify-content: center; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 2rem 0; font-size: 0.88rem; color: var(--gray-900);
+  }
+  .search-sub a {
+    color: var(--primary-red); font-weight: 600; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+  }
+  .search-sub a:hover { text-decoration: underline; }
+
+  .quick-stats { display: flex; justify-content: center; gap: 2.5rem; padding: 1.25rem 2rem; max-width: 50rem; margin: 0 auto; }
+  .quick-stat { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--gray-900); }
+  .quick-stat strong { font-size: 1.1rem; color: var(--primary-blue); }
+
+  /* ===== SEARCH BAR ===== */
+  .search-wrapper { display: flex; align-items: center; max-width: 50rem; margin: 0 auto; padding: 0 2rem; gap: 0; }
+  .search-wrapper .search-bar { flex: 1; }
+  .search-bar {
+    display: flex; align-items: center;
+    border: 2px solid var(--gray-200); border-radius: 1.875rem;
+    padding: 0.25rem 0.25rem 0.25rem 1.25rem; background: #fff; transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: var(--primary-blue); }
+  .search-bar input {
+    flex: 1; border: none; font-size: 1rem; font-family: inherit;
+    outline: none; padding: 0.5rem; color: var(--primary-blue);
+  }
+  .search-bar input::placeholder { color: var(--gray-300); }
+  .search-bar .btn-primary { padding: 0.6rem 1.5rem; }
+  .filter-btn {
+    width: 2.75rem; height: 2.75rem; border-radius: 0.625rem;
+    border: 1px solid var(--gray-200); background: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    margin-left: 0.5rem; color: var(--primary-blue); font-size: 1rem;
+  }
+
+  /* ===== SECTION HEADERS ===== */
+  .section { padding: 3rem 2rem; max-width: 76rem; margin: 0 auto; }
+  .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.5rem; }
+  .section-header h2 { font-family: 'Funnel Display', serif; font-size: 1.75rem; font-weight: 700; }
+  .section-header a {
+    color: var(--primary-blue); font-weight: 600; font-size: 0.9rem;
+    display: flex; align-items: center; gap: 0.35rem; text-decoration: none;
+  }
+  .section-subtitle { color: var(--gray-900); margin-bottom: 1.5rem; max-width: 36rem; }
+
+  /* ===== PROJECT CARDS (Laag 1: Projectengids) ===== */
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .project-card {
+    border: 1px solid var(--gray-200); border-radius: 20px; overflow: hidden;
+    background: #fff; transition: box-shadow 0.2s, transform 0.15s;
+    cursor: pointer; text-decoration: none; color: inherit; display: block;
+  }
+  .project-card:hover { box-shadow: 0 8px 24px rgba(19,15,51,0.08); transform: translateY(-2px); }
+  .project-card .card-image { height: 192px; background-size: cover; background-position: center; position: relative; }
+  .project-card .card-tag {
+    position: absolute; top: 0.75rem; left: 0.75rem;
+    padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600;
+    background: var(--semantic-green); color: var(--primary-blue);
+  }
+  .project-card .card-body { padding: 1rem 1.25rem 1.25rem; }
+  .project-card .card-meta { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--gray-900); margin-bottom: 0.35rem; }
+  .project-card .card-meta .sep { color: var(--gray-300); }
+  .project-card .card-title { font-family: 'Funnel Display', serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 0.35rem; line-height: 1.3; }
+  .project-card .card-excerpt {
+    font-size: 0.85rem; color: var(--gray-900); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .project-card .card-price { margin-top: 0.5rem; display: flex; align-items: baseline; gap: 0.25rem; }
+  .project-card .card-price strong { font-size: 1.1rem; color: var(--primary-blue); }
+  .project-card .card-price span { font-size: 0.8rem; color: var(--gray-300); }
+  .project-card .card-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--gray-100);
+  }
+  .card-avatars { display: flex; }
+  .card-avatars .mini-avatar {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
+    margin-left: -6px; background-size: cover; background-position: center;
+  }
+  .card-avatars .mini-avatar:first-child { margin-left: 0; }
+  .card-members { font-size: 0.75rem; color: var(--gray-300); }
+
+  /* ===== PRIKBORD CARDS (Laag 2: Prikbord) — Horizontaal, 2 per rij ===== */
+  .prikbord-section { padding: 3rem 2rem; max-width: 76rem; margin: 0 auto; }
+  .prikbord-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .prikbord-card {
+    border: 1px solid var(--gray-200); border-radius: 16px; overflow: hidden;
+    background: #fff; transition: box-shadow 0.2s, transform 0.15s;
+    cursor: pointer; text-decoration: none; color: inherit;
+    display: grid; grid-template-columns: 180px 1fr;
+  }
+  .prikbord-card:hover { box-shadow: 0 8px 24px rgba(19,15,51,0.08); transform: translateY(-2px); }
+  .prikbord-card .card-image {
+    background-size: cover; background-position: center; position: relative;
+    min-height: 170px;
+  }
+  .prikbord-card .cat-label {
+    position: absolute; top: 0.75rem; left: 0.75rem;
+    padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.72rem; font-weight: 600;
+    background: var(--sunlit-yellow); color: var(--primary-blue);
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+  .prikbord-card .card-body { padding: 1.1rem 1.25rem 1.1rem; background: var(--shades-yellow-100); }
+  .prikbord-card .poster {
+    display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem;
+  }
+  .prikbord-card .poster .av {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background-size: cover; background-position: center;
+  }
+  .prikbord-card .poster-info { font-size: 0.8rem; }
+  .prikbord-card .poster-info strong { display: block; font-size: 0.85rem; }
+  .prikbord-card .poster-info span { color: var(--gray-300); font-size: 0.73rem; }
+  .prikbord-card .card-title { font-family: 'Funnel Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.2rem; line-height: 1.3; }
+  .prikbord-card .card-excerpt {
+    font-size: 0.84rem; color: var(--gray-900); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin-bottom: 0.45rem;
+  }
+  .prikbord-card .tags { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .prikbord-card .tags span {
+    padding: 0.15rem 0.55rem; border-radius: 1rem; font-size: 0.7rem; font-weight: 500;
+    background: var(--primary-blue); color: #fff;
+  }
+  .prikbord-card .card-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 0.5rem; padding-top: 0.45rem; border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .prikbord-card .react-btn {
+    font-size: 0.78rem; color: var(--primary-red); font-weight: 600;
+    display: flex; align-items: center; gap: 0.25rem;
+  }
+  @media (max-width: 975px) {
+    .prikbord-grid { grid-template-columns: 1fr; }
+    .prikbord-card { grid-template-columns: 120px 1fr; }
+    .prikbord-card .card-image { min-height: 150px; }
+  }
+
+  /* ===== COMMUNITY CARDS (Laag 3: Community) ===== */
+  .community-card {
+    border: 1px solid var(--gray-200); border-radius: 20px; overflow: hidden;
+    background: #fff; transition: box-shadow 0.2s, transform 0.15s;
+    cursor: pointer; padding: 1.25rem; text-decoration: none; color: inherit; display: block;
+  }
+  .community-card:hover { box-shadow: 0 8px 24px rgba(19,15,51,0.08); transform: translateY(-2px); }
+  .community-card .user-row {
+    display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem;
+  }
+  .community-card .user-row .av {
+    width: 36px; height: 36px; border-radius: 50%;
+    background-size: cover; background-position: center; flex-shrink: 0;
+  }
+  .community-card .user-row .user-info { font-size: 0.82rem; }
+  .community-card .user-row .user-info strong { display: block; }
+  .community-card .user-row .user-info span { font-size: 0.75rem; color: var(--gray-300); }
+  .community-card .update-text { font-size: 0.9rem; line-height: 1.55; margin-bottom: 0.5rem; }
+  .community-card .context-link {
+    background: var(--gray-100); border-radius: 0.75rem; padding: 0.55rem 0.85rem;
+    font-size: 0.8rem; display: flex; align-items: center; gap: 0.5rem;
+    color: var(--primary-blue); text-decoration: none;
+  }
+  .community-card .context-link i { color: var(--primary-red); }
+  .community-card .engagement {
+    display: flex; gap: 1rem; margin-top: 0.6rem; padding-top: 0.5rem;
+    border-top: 1px solid var(--gray-100); font-size: 0.78rem; color: var(--gray-300);
+  }
+  .community-card .engagement span { display: flex; align-items: center; gap: 0.25rem; }
+
+  /* ===== HOE WERKT HET ===== */
+  .how-it-works {
+    background: var(--shades-beige-100); padding: 3rem 2rem;
+    border-radius: var(--border-radius-image); margin: 0 2rem;
+  }
+  .how-it-works-inner { max-width: 72rem; margin: 0 auto; }
+  .how-it-works h2 {
+    font-family: 'Funnel Display', serif; font-size: 1.75rem; font-weight: 700;
+    text-align: center; margin-bottom: 0.5rem;
+  }
+  .how-it-works-inner > p { text-align: center; color: var(--gray-900); margin-bottom: 2rem; max-width: 36rem; margin-left: auto; margin-right: auto; }
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; text-align: center; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+  .step-icon {
+    width: 5rem; height: 5rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-icon img { width: 5rem; height: 5rem; object-fit: contain; }
+  .step h3 { font-family: 'Funnel Display', serif; font-size: 1.15rem; font-weight: 700; }
+  .step p { font-size: 0.9rem; color: var(--gray-900); max-width: 16rem; }
+  .how-actions { display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; }
+
+  /* ===== WOONVORMEN — Netflix-stijl ===== */
+  .woonvormen-wrap {
+    overflow: hidden; position: relative;
+    margin-right: -2rem; /* laat kaarten uit beeld lopen */
+  }
+  .woonvormen-wrap::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 4rem;
+    background: linear-gradient(to left, #faf8f4 0%, transparent 100%);
+    pointer-events: none; z-index: 2;
+  }
+  .woonvormen-scroll {
+    display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 0.5rem;
+    scroll-snap-type: x mandatory; scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .woonvormen-scroll::-webkit-scrollbar { display: none; }
+  .woonvorm-card {
+    min-width: 220px; height: 280px; border-radius: 20px; overflow: hidden;
+    position: relative; flex-shrink: 0; scroll-snap-align: start; cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .woonvorm-card:hover { transform: scale(1.02); }
+  .woonvorm-card .wv-photo {
+    width: 100%; height: 100%; background-size: cover; background-position: center;
+  }
+  .woonvorm-card .overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(19,15,51,0.75) 0%, rgba(19,15,51,0.1) 60%, transparent 100%);
+    display: flex; align-items: flex-end; padding: 1.25rem;
+  }
+  .woonvorm-card .overlay h3 { font-family: 'Funnel Display', serif; color: #fff; font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+
+  /* ===== STARTER SECTION ===== */
+  .starter-section {
+    background: var(--primary-blue); color: #fff; padding: 3rem 2rem;
+    border-radius: var(--border-radius-image); margin: 0 2rem;
+  }
+  .starter-inner {
+    max-width: 72rem; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+  }
+  .starter-inner h2 { font-family: 'Funnel Display', serif; font-size: 2rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .starter-inner > div > p { color: rgba(255,255,255,0.8); margin-bottom: 1.5rem; line-height: 1.7; }
+  .starter-features { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .starter-feature {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 1rem; padding: 1.25rem;
+  }
+  .starter-feature i { font-size: 1.25rem; margin-bottom: 0.5rem; display: block; color: var(--sunlit-yellow); }
+  .starter-feature h4 { font-family: 'Funnel Display', serif; font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .starter-feature p { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 0; }
+
+  /* ===== B2B SECTION ===== */
+  .b2b-section { padding: 3rem 2rem; max-width: 76rem; margin: 0 auto; }
+  .b2b-section h2 { font-family: 'Funnel Display', serif; font-size: 1.75rem; font-weight: 700; text-align: center; margin-bottom: 0.5rem; }
+  .b2b-section > p { text-align: center; color: var(--gray-900); margin-bottom: 2rem; }
+  .b2b-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .b2b-card {
+    border: 1px solid var(--gray-200); border-radius: 1rem; padding: 1.5rem;
+    transition: all 0.2s; cursor: pointer; text-decoration: none; color: inherit;
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .b2b-card:hover { border-color: var(--primary-blue); box-shadow: 0 4px 16px rgba(19,15,51,0.08); }
+  .b2b-card i { font-size: 1.5rem; color: var(--primary-red); }
+  .b2b-card h3 { font-family: 'Funnel Display', serif; font-size: 1.1rem; font-weight: 700; }
+  .b2b-card p { font-size: 0.85rem; color: var(--gray-900); flex: 1; }
+  .b2b-card .b2b-link { font-size: 0.85rem; font-weight: 600; color: var(--primary-blue); display: flex; align-items: center; gap: 0.35rem; }
+
+  /* ===== SOCIAL PROOF ===== */
+  .social-proof {
+    background: var(--shades-yellow-100); padding: 3rem 2rem;
+    border-radius: var(--border-radius-image); margin: 0 2rem;
+  }
+  .social-proof-inner {
+    max-width: 72rem; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; align-items: start;
+  }
+  .proof-stat { text-align: center; }
+  .proof-stat .number { font-family: 'Funnel Display', serif; font-size: 2.5rem; font-weight: 700; color: var(--primary-blue); }
+  .proof-stat .label { font-size: 0.9rem; color: var(--gray-900); }
+  .testimonial { border-radius: 1rem; background: #fff; padding: 1.5rem; }
+  .testimonial p { font-size: 0.95rem; font-style: italic; color: var(--gray-900); margin-bottom: 0.75rem; line-height: 1.6; }
+  .testimonial .author { display: flex; align-items: center; gap: 0.75rem; }
+  .testimonial .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background-size: cover; background-position: center; flex-shrink: 0;
+  }
+  .testimonial .author-info { font-size: 0.8rem; }
+  .testimonial .author-info strong { display: block; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--sunlit-yellow); padding: 3rem 2rem 2rem;
+    border-radius: var(--border-radius-image) var(--border-radius-image) 0 0; margin-top: 3rem;
+  }
+  .footer-inner { max-width: 72rem; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2rem; }
+  .footer-brand h3 { font-family: 'Funnel Display', serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .footer-brand p { font-size: 0.85rem; color: var(--gray-900); }
+  .footer-col h4 { font-family: 'Funnel Display', serif; font-weight: 700; margin-bottom: 0.75rem; }
+  .footer-col a { display: block; font-size: 0.9rem; color: var(--primary-blue); text-decoration: none; margin-bottom: 0.5rem; }
+  .footer-col a:hover { text-decoration: underline; }
+  .footer-social { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  .footer-social a { font-size: 1.2rem; color: var(--primary-blue); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 975px) {
+    .hero h1 { font-size: 2rem; }
+    .card-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .steps-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .starter-inner { grid-template-columns: 1fr; }
+    .starter-features { grid-template-columns: 1fr; }
+    .b2b-grid { grid-template-columns: repeat(2, 1fr); }
+    .social-proof-inner { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    header nav { display: none; }
+    .quick-stats { gap: 1.5rem; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Toggle bar -->
+<div class="toggle-bar">
+  <span><i class="fa-regular fa-lightbulb"></i> Homepage v6 — Drie lagen</span>
+  <button class="active" onclick="toggleAnnotations(this, true)">Met toelichting</button>
+  <button onclick="toggleAnnotations(this, false)">Alleen design</button>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- HOMEPAGE                                                      -->
+<!-- ============================================================ -->
+<div class="page active" id="page-home">
+
+<!-- Strategy annotation -->
+<div class="annotation-section">
+  <strong><span class="section-num">!</span> Strategie: drie platformlagen, visueel gescheiden</strong><br>
+  De homepage toont drie lagen die elk hun eigen visuele identiteit hebben:
+  <span class="layer-tag lt-project">Projectengids</span> projectkaarten met foto, groene fase-tag, prijs en leden —
+  <span class="layer-tag lt-prikbord">Prikbord</span> oproepkaarten met foto, geel categorie-label en warme gele body —
+  <span class="layer-tag lt-community">Community</span> updates met persoon centraal, gelinkt project en engagement.
+</div>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo">CrowdBuilding</a>
+  <nav>
+    <a href="#" style="font-weight: 600;">Projecten</a>
+    <a href="prikbord.html">Prikbord</a>
+    <a href="#">Kennishub</a>
+    <a href="#">Starten</a>
+    <div class="nav-dropdown">
+      <a href="#"><span>Voor wie</span> <i class="fa-regular fa-chevron-down" style="font-size: 0.65rem; margin-left: 0.15rem;"></i></a>
+      <div class="dropdown-menu">
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-lightbulb"></i><div class="item-text"><span class="item-title">Initiatiefnemers</span><span class="item-desc">Start en manage je wooninitiatief</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-landmark"></i><div class="item-text"><span class="item-title">Gemeenten</span><span class="item-desc">Versnel collectief wonen in uw gemeente</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-building"></i><div class="item-text"><span class="item-title">Woningcorporaties</span><span class="item-desc">Faciliteer bewonersinitiatieven</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-hard-hat"></i><div class="item-text"><span class="item-title">Ontwikkelaars</span><span class="item-desc">Vind bewonersgroepen voor uw locaties</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-compass-drafting"></i><div class="item-text"><span class="item-title">Experts</span><span class="item-desc">Word gevonden door initiatiefnemers</span></div></a>
+      </div>
+    </div>
+    <a href="#">Over ons</a>
+  </nav>
+  <div class="header-actions">
+    <a href="#" class="btn btn-secondary btn-small">Log in</a>
+    <a href="#" class="btn btn-primary btn-small">Gratis aanmelden</a>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: HERO                                               -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">1</span> HERO — Headline + zoekbalk</strong><br>
+  Ongewijzigd: krachtige headline, subtitel, zoekbalk. De "plaats een oproep" link onder de zoekbalk verwijst naar het prikbord.
+</div>
+
+<section class="hero">
+  <h1>De ultieme woonplek<br><span class="highlight">bouw je samen.</span></h1>
+  <p>Ontdek woonprojecten in heel Nederland waar je mee kunt doen. Betaalbaar, sociaal en duurzaam — samen met je toekomstige buren.</p>
+</section>
+
+<div class="search-wrapper">
+  <div class="search-bar">
+    <i class="fa-regular fa-magnifying-glass" style="color: var(--gray-300);"></i>
+    <input type="text" placeholder="Zoek op plaats, regio of type woning...">
+    <button class="btn btn-primary">Zoek</button>
+  </div>
+  <button class="filter-btn"><i class="fa-regular fa-sliders"></i></button>
+</div>
+
+<div class="search-sub">
+  Of <a href="#"><i class="fa-regular fa-bullhorn"></i> plaats een oproep</a> — zoek leden, bied een locatie aan, of vind een groep.
+</div>
+
+<div class="quick-stats">
+  <div class="quick-stat"><strong>127</strong> woningen beschikbaar</div>
+  <div class="quick-stat" style="color: var(--gray-300);">·</div>
+  <div class="quick-stat"><strong>84</strong> actieve projecten</div>
+  <div class="quick-stat" style="color: var(--gray-300);">·</div>
+  <div class="quick-stat"><strong>11K+</strong> deelnemers</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: UITGELICHTE PROJECTEN (Laag 1: Projectengids)      -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">2</span> UITGELICHTE PROJECTEN</strong> <span class="layer-tag lt-project">Projectengids</span><br>
+  Puur projectkaarten — het "Funda-moment". Foto, locatie, woonvorm, prijs, leden, groene fase-tag. Elke kaart linkt naar een rijke projectprofielpagina. Geen oproepen hier.
+</div>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Uitgelichte projecten</h2>
+    <a href="#"><span>Alle projecten</span> <i class="fa-regular fa-arrow-right"></i></a>
+  </div>
+  <p class="section-subtitle">Woonprojecten waar je nu mee kunt doen. Bekijk de details, ontmoet de leden, of meld je aan.</p>
+
+  <div class="card-grid">
+    <a href="#" class="project-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-6.png');">
+        <span class="card-tag">Woonfase</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Den Bosch <span class="sep">|</span> CPO · 19 woningen</div>
+        <div class="card-title">Boschgaard</div>
+        <div class="card-excerpt">Duurzame sociale huurwoningen met geïntegreerd wijkcentrum in de Graafse Wijk.</div>
+        <div class="card-price"><strong>Vanaf €725</strong> <span>/maand · Sociale huur</span></div>
+        <div class="card-bottom">
+          <div class="card-avatars">
+            <div class="mini-avatar" style="background-image: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=60&h=60&fit=crop&crop=face');"></div>
+            <div class="mini-avatar" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&h=60&fit=crop&crop=face');"></div>
+            <div class="mini-avatar" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=60&h=60&fit=crop&crop=face');"></div>
+          </div>
+          <span class="card-members">13 volgers</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="project-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-3.png');">
+        <span class="card-tag" style="background: var(--sunlit-yellow);">Bouwfase</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Amsterdam <span class="sep">|</span> Wooncoöperatie · 32 woningen</div>
+        <div class="card-title">De Nieuwe Meent</div>
+        <div class="card-excerpt">Wooncoöperatie in Amstelkwartier met betaalbare huurwoningen en gemeenschappelijke ruimtes.</div>
+        <div class="card-price"><strong>Vanaf €850</strong> <span>/maand · Wooncoöperatie</span></div>
+        <div class="card-bottom">
+          <div class="card-avatars">
+            <div class="mini-avatar" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=60&h=60&fit=crop&crop=face');"></div>
+            <div class="mini-avatar" style="background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=60&h=60&fit=crop&crop=face');"></div>
+            <div class="mini-avatar" style="background-image: url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=60&h=60&fit=crop&crop=face');"></div>
+          </div>
+          <span class="card-members">28 leden</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="#" class="project-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-5.png');">
+        <span class="card-tag" style="background: var(--primary-red); color: #fff;">Startfase</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Utrecht <span class="sep">|</span> CPO · 24 woningen</div>
+        <div class="card-title">CPO Toekomstmuziek</div>
+        <div class="card-excerpt">Collectief opdrachtgeverschap in Leidsche Rijn. Gezinswoningen met focus op duurzaamheid.</div>
+        <div class="card-price"><strong>Vanaf €285.000</strong> <span>· Koop</span></div>
+        <div class="card-bottom">
+          <div class="card-avatars">
+            <div class="mini-avatar" style="background-image: url('https://images.unsplash.com/photo-1552058544-f2b08422138a?w=60&h=60&fit=crop&crop=face');"></div>
+            <div class="mini-avatar" style="background-image: url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=60&h=60&fit=crop&crop=face');"></div>
+          </div>
+          <span class="card-members">8 leden</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: VERS OP HET PRIKBORD (Laag 2: Prikbord)           -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">3</span> VERS OP HET PRIKBORD</strong> <span class="layer-tag lt-prikbord">Prikbord</span><br>
+  Horizontale kaarten — een heel ander formaat dan de verticale projectkaarten. Foto links, tekst rechts met warme gele body. Geel categorie-label (i.p.v. groen fase-label), persoon centraal, en tags. Het andere formaat maakt in één oogopslag duidelijk dat dit iets anders is dan een project.
+</div>
+
+<section class="prikbord-section">
+  <div class="section-header">
+    <h2>Nieuwste oproepen</h2>
+    <a href="prikbord.html"><span>Bekijk het hele prikbord</span> <i class="fa-regular fa-arrow-right"></i></a>
+  </div>
+  <p class="section-subtitle">Oproepen van mensen die zoeken, aanbieden of samenwerken. Vandaag geplaatst, morgen een match.</p>
+
+  <div class="prikbord-grid">
+    <!-- Lid zoekt initiatief -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob.png');">
+        <span class="cat-label"><i class="fa-regular fa-thumbtack"></i> Groep gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Sarah & Tim</strong><span>Stel · Utrecht · 2 dagen geleden</span></div>
+        </div>
+        <div class="card-title">Zoeken woongroep in Utrecht</div>
+        <div class="card-excerpt">Stel (32 & 34) zoekt een woongroep of CPO-project in de regio Utrecht. We dromen van een gedeelde tuin en betrokken buren.</div>
+        <div class="tags">
+          <span>Utrecht</span>
+          <span>Woongroep</span>
+          <span>Huur of koop</span>
+        </div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">4 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Initiatief zoekt leden -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-2.png');">
+        <span class="cat-label"><i class="fa-regular fa-thumbtack"></i> Leden gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Boschgaard</strong><span>CPO · Den Bosch · Gisteren</span></div>
+        </div>
+        <div class="card-title">Nog 4 plekken vrij!</div>
+        <div class="card-excerpt">We zoeken nog 4 bewoners voor ons duurzame woonproject in de Graafse Wijk. Huurprijs vanaf €725.</div>
+        <div class="tags">
+          <span>Den Bosch</span>
+          <span>Sociale huur</span>
+          <span>CPO</span>
+        </div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">12 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Locatie aangeboden -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-1.png');">
+        <span class="cat-label"><i class="fa-regular fa-thumbtack"></i> Locatie aangeboden</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1560250097-0b93528c311a?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Gemeente Nijmegen</strong><span>Gemeente · 5 dagen geleden</span></div>
+        </div>
+        <div class="card-title">Kavel Waalsprong: 2.400 m²</div>
+        <div class="card-excerpt">Bouwrijpe kavel voor 12–18 woningen. Gemeente staat open voor collectief wonen en flexibele verkaveling.</div>
+        <div class="tags">
+          <span>Nijmegen</span>
+          <span>Bouwkavel</span>
+          <span>12-18 woningen</span>
+        </div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">7 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Lid zoekt initiatief -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-4.png');">
+        <span class="cat-label"><i class="fa-regular fa-thumbtack"></i> Groep gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Fam. De Vries</strong><span>Gezin · Zuid-Holland · Vandaag</span></div>
+        </div>
+        <div class="card-title">Gezin zoekt CPO in Zuid-Holland</div>
+        <div class="card-excerpt">Gezin met 2 kinderen zoekt CPO-project. Budget tot €320.000 voor een koopwoning met tuin.</div>
+        <div class="tags">
+          <span>Zuid-Holland</span>
+          <span>CPO</span>
+          <span>Koop</span>
+        </div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">2 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div style="text-align: center; margin-top: 1.5rem;">
+    <a href="#" class="btn btn-primary">Plaats een oproep <i class="fa-regular fa-bullhorn"></i></a>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: HOE WERKT HET                                      -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">4</span> HOE WERKT HET — Met links naar kennishub en prikbord</strong><br>
+  Ongewijzigd: 3 stappen + knoppen naar Kennishub en Prikbord.
+</div>
+
+<div style="height: 1rem;"></div>
+
+<div class="how-it-works">
+  <div class="how-it-works-inner">
+    <h2>Hoe werkt collectief bouwen en wonen?</h2>
+    <p>Samen met anderen een woning realiseren. Klinkt ingewikkeld? Valt mee.</p>
+
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-icon">
+          <img src="ASSETS/CB-_0010_Magnify.png" alt="Zoeken">
+        </div>
+        <h3>Zoek of start</h3>
+        <p>Vind een project bij jou in de buurt. Of plaats een oproep en trek gelijkgestemden aan.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">
+          <img src="ASSETS/CB-_0005_Group.png" alt="Groep">
+        </div>
+        <h3>Vorm je groep</h3>
+        <p>Leer je toekomstige buren kennen. Denk samen na over hoe je wilt wonen.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">
+          <img src="ASSETS/CB-_0015_Key.png" alt="Sleutel">
+        </div>
+        <h3>Realiseer je woondroom</h3>
+        <p>Het project wordt werkelijkheid. Jij krijgt een betaalbare, duurzame woning in een fijne buurt.</p>
+      </div>
+    </div>
+
+    <div class="how-actions">
+      <a href="#" class="btn btn-secondary">Leer meer in de Kennishub <i class="fa-regular fa-book-open"></i></a>
+    </div>
+  </div>
+</div>
+
+<div style="height: 2rem;"></div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: COMMUNITY-ACTIVITEIT (Laag 3: Community)           -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">5</span> COMMUNITY-ACTIVITEIT</strong> <span class="layer-tag lt-community">Community</span><br>
+  Nieuw! De derde laag: community-updates als een LinkedIn-feed. Persoon centraal, gelinkt project, engagement-metrics (likes, comments). Laat zien dat er een levende community achter het platform zit. Visueel anders dan projectkaarten (geen foto bovenaan) en prikbord-items (geen gele achtergrond).
+</div>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Uit de community</h2>
+    <a href="#"><span>Bekijk de community</span> <i class="fa-regular fa-arrow-right"></i></a>
+  </div>
+  <p class="section-subtitle">Ervaringen, updates en vragen van woningzoekers en initiatiefnemers.</p>
+
+  <div class="card-grid">
+    <a href="#" class="community-card">
+      <div class="user-row">
+        <div class="av" style="background-image: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&h=80&fit=crop&crop=face');"></div>
+        <div class="user-info"><strong>Sophie B.</strong><span>Lid van De Nieuwe Meent · 3 uur geleden</span></div>
+      </div>
+      <div class="update-text">Vandaag de sleutel gekregen van ons nieuwe huis! Na 3 jaar bouwen is het eindelijk zover. Collectief wonen werkt echt.</div>
+      <div class="context-link">
+        <i class="fa-regular fa-building"></i>
+        <span><strong>De Nieuwe Meent</strong> · Amsterdam · Wooncoöperatie</span>
+      </div>
+      <div class="engagement">
+        <span><i class="fa-regular fa-heart"></i> 42</span>
+        <span><i class="fa-regular fa-comment"></i> 8</span>
+        <span><i class="fa-regular fa-share"></i> Deel</span>
+      </div>
+    </a>
+
+    <a href="#" class="community-card">
+      <div class="user-row">
+        <div class="av" style="background-image: url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face');"></div>
+        <div class="user-info"><strong>Jan K.</strong><span>Woningzoeker · Gisteren</span></div>
+      </div>
+      <div class="update-text">Wie heeft ervaring met Community Land Trust? Ik lees er steeds meer over maar ken niemand die er daadwerkelijk woont. Tips welkom!</div>
+      <div class="engagement">
+        <span><i class="fa-regular fa-heart"></i> 15</span>
+        <span><i class="fa-regular fa-comment"></i> 12</span>
+        <span><i class="fa-regular fa-share"></i> Deel</span>
+      </div>
+    </a>
+
+    <a href="#" class="community-card">
+      <div class="user-row">
+        <div class="av" style="background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&crop=face');"></div>
+        <div class="user-info"><strong>Boschgaard</strong><span>Project-update · 2 dagen geleden</span></div>
+      </div>
+      <div class="update-text">Groot nieuws: de bouwvergunning is binnen! Over een paar maanden gaan de eerste palen de grond in. Bedankt aan iedereen die heeft meegedacht.</div>
+      <div class="context-link">
+        <i class="fa-regular fa-building"></i>
+        <span><strong>Boschgaard</strong> · Den Bosch · CPO</span>
+      </div>
+      <div class="engagement">
+        <span><i class="fa-regular fa-heart"></i> 28</span>
+        <span><i class="fa-regular fa-comment"></i> 6</span>
+        <span><i class="fa-regular fa-share"></i> Deel</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 6: WOONVORMEN                                         -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">6</span> WOONVORMEN — Inspiratie & oriëntatie</strong><br>
+  Ongewijzigd.
+</div>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Ontdek de mogelijkheden</h2>
+    <a href="#"><span>Alle woonvormen</span> <i class="fa-regular fa-arrow-right"></i></a>
+  </div>
+  <p class="section-subtitle">Van wooncoöperatie tot tiny house village — ontdek welke vorm bij jou past.</p>
+
+  <div class="woonvormen-wrap">
+  <div class="woonvormen-scroll">
+
+    <!-- Wooncoöperatie -->
+    <div class="woonvorm-card" style="min-width: 260px;">
+      <div class="wv-photo" style="background-image: url('ASSETS/Drijvende Wijk.jpg');"></div>
+      <div class="overlay"><h3>Woon-<br>coöperatie</h3></div>
+    </div>
+
+    <!-- CPO -->
+    <div class="woonvorm-card" style="min-width: 240px;">
+      <div class="wv-photo" style="background-image: url('ASSETS/Creative Community.jpg');"></div>
+      <div class="overlay"><h3>CPO</h3></div>
+    </div>
+
+    <!-- Knarrenhof -->
+    <div class="woonvorm-card" style="min-width: 240px;">
+      <div class="wv-photo" style="background-image: url('ASSETS/Senioren Collectief 1.jpg');"></div>
+      <div class="overlay"><h3>Knarrenhof</h3></div>
+    </div>
+
+    <!-- Tiny House -->
+    <div class="woonvorm-card" style="min-width: 240px;">
+      <div class="wv-photo" style="background-image: url('ASSETS/Natuur.jpg');"></div>
+      <div class="overlay"><h3>Tiny House</h3></div>
+    </div>
+
+    <!-- Woongroep -->
+    <div class="woonvorm-card" style="min-width: 240px;">
+      <div class="wv-photo" style="background-image: url('ASSETS/Erf delen.jpg');"></div>
+      <div class="overlay"><h3>Woon-<br>groep</h3></div>
+    </div>
+
+    <!-- Community Land Trust -->
+    <div class="woonvorm-card" style="min-width: 260px;">
+      <div class="wv-photo" style="background-image: url('ASSETS/Eco Village.jpg');"></div>
+      <div class="overlay"><h3>Community<br>Land Trust</h3></div>
+    </div>
+
+    <!-- Ecovillage -->
+    <div class="woonvorm-card" style="min-width: 240px;">
+      <div class="wv-photo" style="background-image: url('ASSETS/Eco Village.jpg');"></div>
+      <div class="overlay"><h3>Ecovillage</h3></div>
+    </div>
+
+  </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- SECTION 7: ZELF STARTEN                                       -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">7</span> INITIATIEFNEMERS — "Zelf een initiatief starten?"</strong><br>
+  Ongewijzigd.
+</div>
+
+<div class="starter-section">
+  <div class="starter-inner">
+    <div>
+      <h2>Zelf een initiatief starten?</h2>
+      <p>Van idee tot woonproject — met gratis tools, een netwerk van experts, en een community die je voortduwt.</p>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="#" class="btn btn-white">Start je initiatief</a>
+        <a href="#" class="btn btn-ghost" style="color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.25);">Hoe werkt het? <i class="fa-regular fa-arrow-right"></i></a>
+      </div>
+    </div>
+    <div class="starter-features">
+      <div class="starter-feature"><i class="fa-regular fa-users"></i><h4>Vorm een groep</h4><p>Vind gelijkgestemden en bouw je kernteam</p></div>
+      <div class="starter-feature"><i class="fa-regular fa-map-location-dot"></i><h4>Vind een locatie</h4><p>95+ kavels en gebouwen in de database</p></div>
+      <div class="starter-feature"><i class="fa-regular fa-user-tie"></i><h4>Vind experts</h4><p>Architecten, juristen, proces&shy;begeleiders</p></div>
+      <div class="starter-feature"><i class="fa-regular fa-book-open"></i><h4>Kennishub</h4><p>Handleidingen, templates en ervaringsverhalen</p></div>
+    </div>
+  </div>
+</div>
+
+<div style="height: 3rem;"></div>
+
+<!-- ============================================================ -->
+<!-- SECTION 8: SOCIAL PROOF                                       -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">8</span> SOCIAL PROOF — Vertrouwen opbouwen</strong><br>
+  Ongewijzigd.
+</div>
+
+<div class="social-proof">
+  <div class="social-proof-inner">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+      <div class="proof-stat"><div class="number">11K+</div><div class="label">Deelnemers</div></div>
+      <div class="proof-stat"><div class="number">84</div><div class="label">Actieve projecten</div></div>
+      <div class="proof-stat"><div class="number">95+</div><div class="label">Locaties</div></div>
+      <div class="proof-stat"><div class="number">38</div><div class="label">Gemeenten</div></div>
+    </div>
+    <div class="testimonial">
+      <p>"Ik zocht al 3 jaar een betaalbare woning in Utrecht. Via CrowdBuilding vond ik een wooncoöperatie waar ik mee kon doen. Over 2 jaar heb ik eindelijk mijn eigen plek."</p>
+      <div class="author">
+        <div class="avatar" style="background-image: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&h=80&fit=crop&crop=face');"></div>
+        <div class="author-info"><strong>Sophie B.</strong>Lid van De Nieuwe Meent</div>
+      </div>
+    </div>
+    <div class="testimonial">
+      <p>"Als gemeente zochten we een partner die bewoners actief betrekt bij gebiedsontwikkeling. CrowdBuilding brengt initiatieven en locaties samen."</p>
+      <div class="author">
+        <div class="avatar" style="background-image: url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face');"></div>
+        <div class="author-info"><strong>Jan K.</strong>Gemeente Eindhoven</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="height: 3rem;"></div>
+
+<!-- ============================================================ -->
+<!-- SECTION 9: B2B ROUTING                                        -->
+<!-- ============================================================ -->
+<div class="annotation-section">
+  <strong><span class="section-num">9</span> B2B ROUTING — Professionals snel doorsturen</strong><br>
+  Ongewijzigd.
+</div>
+
+<section class="b2b-section">
+  <h2>CrowdBuilding voor professionals</h2>
+  <p>Werk samen met bewonersinitiatieven, locatie-eigenaren en een groeiend netwerk van woonexperts.</p>
+
+  <div class="b2b-grid">
+    <a href="#" class="b2b-card"><i class="fa-regular fa-landmark"></i><h3>Gemeenten</h3><p>Betrek bewoners bij gebiedsontwikkeling en versnel collectieve woonprojecten in uw gemeente.</p><div class="b2b-link">Meer info <i class="fa-regular fa-arrow-right"></i></div></a>
+    <a href="#" class="b2b-card"><i class="fa-regular fa-building"></i><h3>Woningcorporaties</h3><p>Faciliteer bewonersinitiatieven en versterk de betrokkenheid in uw wijken.</p><div class="b2b-link">Meer info <i class="fa-regular fa-arrow-right"></i></div></a>
+    <a href="#" class="b2b-card"><i class="fa-regular fa-hard-hat"></i><h3>Ontwikkelaars</h3><p>Vind bewonersgroepen voor uw locaties en realiseer projecten met ingebouwde vraag.</p><div class="b2b-link">Meer info <i class="fa-regular fa-arrow-right"></i></div></a>
+    <a href="#" class="b2b-card"><i class="fa-regular fa-compass-drafting"></i><h3>Experts</h3><p>Word gevonden door initiatiefnemers. Architecten, juristen, procesbegeleiders en meer.</p><div class="b2b-link">Meer info <i class="fa-regular fa-arrow-right"></i></div></a>
+  </div>
+
+  <div style="text-align: center; margin-top: 1.5rem;">
+    <p style="font-size: 0.9rem; color: var(--gray-900);">Ook voor <strong>provincies</strong>, <strong>zorginstellingen</strong>, <strong>beleggers</strong> en <strong>onderwijsinstellingen</strong>. <a href="#" style="font-weight: 600; color: var(--primary-blue);">Bekijk alle partnermogelijkheden →</a></p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h3>CrowdBuilding</h3>
+      <p>De ultieme woonplek bouw je samen.</p>
+      <div class="footer-social">
+        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <a href="#">Hoe werkt het?</a>
+      <a href="#">Woonvormen</a>
+      <a href="#">Kennishub</a>
+      <a href="#">Over CrowdBuilding</a>
+    </div>
+    <div class="footer-col">
+      <h4>Meedoen</h4>
+      <a href="#">Projecten</a>
+      <a href="prikbord.html">Prikbord</a>
+      <a href="#">Community</a>
+      <a href="#">Plaats een oproep</a>
+    </div>
+    <div class="footer-col">
+      <h4>Professionals</h4>
+      <a href="#">Voor gemeenten</a>
+      <a href="#">Voor corporaties</a>
+      <a href="#">Voor ontwikkelaars</a>
+      <a href="#">Voor experts</a>
+    </div>
+  </div>
+  <div style="max-width: 72rem; margin: 2rem auto 0; font-size: 0.8rem; color: var(--gray-900); display: flex; justify-content: space-between;">
+    <span>Copyright © 2026 CrowdBuilding</span>
+    <span><a href="#" style="color: var(--gray-900);">Privacyverklaring</a> · <a href="#" style="color: var(--gray-900);">Algemene voorwaarden</a></span>
+  </div>
+</footer>
+
+</div><!-- end page-home -->
+
+
+<script>
+function toggleAnnotations(btn, show) {
+  document.body.classList.toggle('annotations-hidden', !show);
+  document.querySelectorAll('.toggle-bar button:not(.page-btn)').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+
+</body>
+</html>

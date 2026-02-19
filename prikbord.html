@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrowdBuilding — Prikbord</title>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;600;700&family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/c932afa993.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --primary-red: #ff5c54;
+    --primary-blue: #130f33;
+    --sunlit-yellow: #ffca45;
+    --fine-pink: #ffcbe1;
+    --semantic-green: #7ad491;
+    --gray-900: #313131;
+    --gray-300: #c1c1c1;
+    --gray-200: #d9d9d9;
+    --gray-100: #f6f6f6;
+    --shades-beige-100: #faf8f4;
+    --shades-blue-50: #e8e7ed;
+    --shades-blue-300: #6b6880;
+    --shades-yellow-100: #fff8e6;
+    --shades-red-100: #fff0ef;
+
+    /* Category colors */
+    --cat-zoekt-groep: var(--fine-pink);
+    --cat-zoekt-groep-text: #8b2252;
+    --cat-zoekt-leden: var(--sunlit-yellow);
+    --cat-zoekt-leden-text: var(--primary-blue);
+    --cat-locatie: #d4edda;
+    --cat-locatie-text: #1b5e20;
+    --cat-zoekt-locatie: var(--shades-blue-50);
+    --cat-zoekt-locatie-text: #3730a3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Albert Sans', sans-serif;
+    color: var(--primary-blue);
+    background: #fff;
+    line-height: 1.6;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    height: 4.75rem; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; border-bottom: 1px solid var(--gray-200); background: #fff;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo { font-family: 'Funnel Display', serif; font-weight: 700; font-size: 1.5rem; color: var(--primary-blue); text-decoration: none; }
+  nav { display: flex; gap: 1.75rem; align-items: center; }
+  nav a { text-decoration: none; color: var(--primary-blue); font-weight: 500; font-size: 0.95rem; transition: opacity 0.2s; }
+  nav a:hover { opacity: 0.7; }
+  .header-actions { display: flex; gap: 0.75rem; }
+  .nav-dropdown { position: relative; }
+  .nav-dropdown > a { display: flex; align-items: center; gap: 0.3rem; }
+  .dropdown-menu {
+    position: absolute; top: calc(100% + 0.75rem); left: -1rem; min-width: 280px;
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 1rem;
+    padding: 0.5rem; opacity: 0; pointer-events: none; transform: translateY(-4px);
+    transition: opacity 0.2s, transform 0.2s; box-shadow: 0 8px 24px rgba(19,15,51,0.1);
+  }
+  .nav-dropdown:hover .dropdown-menu { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .dropdown-item {
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.75rem;
+    text-decoration: none; color: var(--primary-blue); border-radius: 0.6rem; transition: background 0.15s;
+  }
+  .dropdown-item:hover { background: var(--gray-100); }
+  .dropdown-item i { width: 1.5rem; text-align: center; font-size: 1rem; color: var(--primary-red); }
+  .item-text { display: flex; flex-direction: column; }
+  .item-title { font-weight: 600; font-size: 0.9rem; }
+  .item-desc { font-size: 0.75rem; color: var(--gray-300); }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.65rem 1.5rem; border-radius: 1.875rem; font-weight: 600;
+    font-size: 0.9rem; text-decoration: none; border: 2px solid transparent;
+    cursor: pointer; transition: all 0.2s; font-family: 'Albert Sans', sans-serif;
+  }
+  .btn-primary { background: var(--primary-red); color: #fff; border-color: var(--primary-red); }
+  .btn-primary:hover { background: #e54e47; }
+  .btn-secondary { background: transparent; color: var(--primary-blue); border-color: var(--gray-200); }
+  .btn-secondary:hover { border-color: var(--primary-blue); }
+  .btn-small { padding: 0.45rem 1rem; font-size: 0.85rem; }
+
+  /* ===== PAGE HERO ===== */
+  .page-hero {
+    max-width: 76rem; margin: 0 auto; padding: 2.5rem 2rem 1.5rem;
+  }
+  .page-hero-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  .page-hero h1 {
+    font-family: 'Funnel Display', serif; font-size: 2.5rem; font-weight: 700; line-height: 1.15;
+  }
+  .page-hero p {
+    font-size: 1.05rem; color: var(--gray-900); max-width: 32rem;
+  }
+
+  /* ===== FILTER BAR (two rows) ===== */
+  .filter-bar {
+    max-width: 76rem; margin: 0 auto; padding: 0 2rem 0.75rem;
+    display: flex; gap: 0.5rem; align-items: center;
+  }
+  .search-row {
+    max-width: 76rem; margin: 0 auto; padding: 0 2rem 0.75rem;
+    display: flex; gap: 0.75rem; align-items: center;
+  }
+  .search-row .filter-search { flex: 1; }
+  .search-row .filter-search input { width: 100%; }
+  .filter-toggle {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 1.15rem; border-radius: 2rem; font-size: 0.85rem; font-weight: 600;
+    border: 1px solid var(--primary-blue); background: #fff; color: var(--primary-blue);
+    cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+  }
+  .filter-toggle:hover, .filter-toggle.open { background: var(--primary-blue); color: #fff; }
+  .filter-toggle .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.15rem; height: 1.15rem; border-radius: 50%; font-size: 0.6rem; font-weight: 700;
+    background: var(--primary-red); color: #fff;
+  }
+
+  .filter-pills {
+    display: flex; gap: 0.4rem; align-items: center; overflow-x: auto;
+    scrollbar-width: none; -ms-overflow-style: none; flex: 1; min-width: 0;
+  }
+  .filter-pills::-webkit-scrollbar { display: none; }
+
+  .filter-pill {
+    padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.82rem; font-weight: 500;
+    border: 1px solid var(--gray-200); background: #fff; color: var(--primary-blue);
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; flex-shrink: 0;
+  }
+  .filter-pill:hover { border-color: var(--primary-blue); }
+  .filter-pill.active { background: var(--primary-blue); color: #fff; border-color: var(--primary-blue); }
+  .filter-pill.fp-groep:hover, .filter-pill.fp-groep.active { background: var(--cat-zoekt-groep); color: var(--cat-zoekt-groep-text); border-color: var(--cat-zoekt-groep); }
+  .filter-pill.fp-leden:hover, .filter-pill.fp-leden.active { background: var(--cat-zoekt-leden); color: var(--cat-zoekt-leden-text); border-color: var(--cat-zoekt-leden); }
+  .filter-pill.fp-locatie:hover, .filter-pill.fp-locatie.active { background: var(--cat-locatie); color: var(--cat-locatie-text); border-color: var(--cat-locatie); }
+  .filter-pill.fp-zoekt-locatie:hover, .filter-pill.fp-zoekt-locatie.active { background: var(--cat-zoekt-locatie); color: var(--cat-zoekt-locatie-text); border-color: var(--cat-zoekt-locatie); }
+
+  .filter-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.1rem; height: 1.1rem; border-radius: 0.55rem; font-size: 0.6rem; font-weight: 700;
+    background: rgba(0,0,0,0.08); padding: 0 0.25rem;
+  }
+
+
+  .filter-sort {
+    position: relative; display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.82rem; font-weight: 500;
+    border: 1px solid var(--gray-200); background: #fff; color: var(--shades-blue-300);
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .filter-sort:hover { border-color: var(--primary-blue); color: var(--primary-blue); }
+  .filter-sort i.chevron { font-size: 0.55rem; }
+  .filter-sort .dd-menu {
+    position: absolute; top: calc(100% + 0.5rem); right: 0; left: auto; min-width: 190px;
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 0.75rem;
+    padding: 0.4rem; box-shadow: 0 8px 24px rgba(19,15,51,0.1);
+    opacity: 0; pointer-events: none; transform: translateY(-4px); transition: all 0.2s; z-index: 20;
+  }
+  .filter-sort:hover .dd-menu { opacity: 1; pointer-events: all; transform: translateY(0); }
+  .dd-menu a {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.45rem 0.75rem; font-size: 0.82rem; color: var(--primary-blue);
+    text-decoration: none; border-radius: 0.5rem; transition: background 0.15s;
+  }
+  .dd-menu a:hover { background: var(--gray-100); }
+  .dd-menu a.dd-active { background: var(--gray-100); font-weight: 600; }
+
+  .filter-search {
+    display: flex; align-items: center; gap: 0.5rem;
+    border: 1px solid var(--gray-200); border-radius: 2rem; padding: 0.4rem 1rem;
+    background: #fff; font-size: 0.82rem; color: var(--gray-300); cursor: text;
+  }
+  .filter-search input {
+    border: none; outline: none; font-family: inherit; font-size: 0.82rem;
+    color: var(--primary-blue); background: transparent; width: 140px;
+  }
+
+  /* ===== FILTER DRAWER (slide-in from left) ===== */
+  .filter-overlay {
+    position: fixed; inset: 0; background: rgba(19,15,51,0.25); z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .filter-overlay.open { opacity: 1; pointer-events: all; }
+
+  .filter-drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 340px;
+    background: #fff; z-index: 101; padding: 0;
+    transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; flex-direction: column; box-shadow: 8px 0 32px rgba(19,15,51,0.12);
+  }
+  .filter-drawer.open { transform: translateX(0); }
+
+  .drawer-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--gray-200);
+  }
+  .drawer-header h3 {
+    font-family: 'Funnel Display', serif; font-size: 1.2rem; font-weight: 700;
+  }
+  .drawer-close {
+    width: 2rem; height: 2rem; border-radius: 50%; border: none; background: var(--gray-100);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; color: var(--primary-blue); transition: background 0.15s;
+  }
+  .drawer-close:hover { background: var(--gray-200); }
+
+  .drawer-body { flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem; }
+
+  .drawer-section { margin-bottom: 1.75rem; }
+  .drawer-section h4 {
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--shades-blue-300); margin-bottom: 0.6rem;
+  }
+  .drawer-options { display: flex; flex-direction: column; gap: 0.15rem; }
+  .drawer-option {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.55rem 0.75rem; border-radius: 0.5rem; font-size: 0.88rem;
+    color: var(--primary-blue); cursor: pointer; transition: background 0.15s;
+    text-decoration: none;
+  }
+  .drawer-option:hover { background: var(--gray-100); }
+  .drawer-option.selected { background: var(--shades-yellow-100); font-weight: 600; }
+  .drawer-option i { width: 1.1rem; text-align: center; font-size: 0.8rem; color: var(--shades-blue-300); }
+  .drawer-option .opt-count {
+    margin-left: auto; font-size: 0.72rem; color: var(--gray-300); font-weight: 400;
+  }
+
+  .drawer-footer {
+    padding: 1rem 1.5rem; border-top: 1px solid var(--gray-200);
+    display: flex; gap: 0.75rem; align-items: center;
+  }
+  .drawer-footer .btn { flex: 1; justify-content: center; }
+  .save-search {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.82rem; color: var(--primary-red); font-weight: 600;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: opacity 0.2s; background: none; border: none; font-family: inherit;
+  }
+  .save-search:hover { opacity: 0.7; }
+
+  /* ===== PRIKBORD GRID — 3 columns ===== */
+  .prikbord-page { max-width: 76rem; margin: 0 auto; padding: 0 2rem 3rem; }
+  .prikbord-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  /* Standard card: vertical, single column */
+  .prikbord-card {
+    border: 1px solid var(--gray-200); border-radius: 16px; overflow: hidden;
+    background: #fff; transition: box-shadow 0.2s, transform 0.15s;
+    cursor: pointer; text-decoration: none; color: inherit;
+    display: flex; flex-direction: column;
+  }
+  .prikbord-card:hover { box-shadow: 0 8px 24px rgba(19,15,51,0.08); transform: translateY(-2px); }
+  .prikbord-card .card-image {
+    background-size: cover; background-position: center; position: relative;
+    height: 140px; flex-shrink: 0;
+  }
+  .prikbord-card .cat-label {
+    position: absolute; top: 0.6rem; left: 0.6rem;
+    padding: 0.2rem 0.65rem; border-radius: 2rem; font-size: 0.68rem; font-weight: 600;
+    display: flex; align-items: center; gap: 0.25rem;
+  }
+  /* 4 distinct category label colors */
+  .cat-zoekt-groep { background: var(--cat-zoekt-groep); color: var(--cat-zoekt-groep-text); }
+  .cat-zoekt-leden { background: #FF807A; color: #fff; }
+  .cat-locatie { background: var(--cat-locatie); color: var(--cat-locatie-text); }
+  .cat-zoekt-locatie { background: var(--cat-zoekt-locatie); color: var(--cat-zoekt-locatie-text); }
+
+  /* No-image card variant: solid color background instead of photo */
+  .prikbord-card.no-image .card-body .cat-label-inline {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    padding: 0.2rem 0.65rem; border-radius: 2rem; font-size: 0.68rem; font-weight: 600;
+    background: var(--cat-zoekt-groep); color: var(--cat-zoekt-groep-text);
+    margin-bottom: 0.5rem; width: fit-content;
+  }
+
+  .prikbord-card .card-body { padding: 1rem 1rem 0.85rem; background: var(--shades-yellow-100); flex: 1; display: flex; flex-direction: column; }
+  .prikbord-card .poster { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .prikbord-card .poster .av {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    background-size: cover; background-position: center;
+  }
+  .prikbord-card .poster-info { font-size: 0.78rem; min-width: 0; }
+  .prikbord-card .poster-info strong { display: block; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prikbord-card .poster-info span { color: var(--gray-300); font-size: 0.7rem; }
+  .prikbord-card .card-title { font-family: 'Funnel Display', serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; line-height: 1.25; }
+  .prikbord-card .card-excerpt {
+    font-size: 0.8rem; color: var(--gray-900); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin-bottom: 0.4rem; flex: 1;
+  }
+  .prikbord-card .tags { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+  .prikbord-card .card-meta {
+    display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; color: var(--shades-blue-300);
+    margin-bottom: 0.3rem;
+  }
+  .prikbord-card .card-meta i { font-size: 0.65rem; }
+  .prikbord-card .woonvorm-tag {
+    display: inline-flex; align-items: center; gap: 0.2rem;
+    padding: 0.15rem 0.55rem; border-radius: 1rem; font-size: 0.65rem; font-weight: 600;
+    background: #FFCA45; color: var(--primary-blue);
+  }
+  .prikbord-card .tags span {
+    padding: 0.15rem 0.5rem; border-radius: 1rem; font-size: 0.65rem; font-weight: 500;
+    background: #FFCA45; color: var(--primary-blue);
+  }
+
+  .prikbord-card .card-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .prikbord-card .react-btn {
+    font-size: 0.75rem; color: var(--primary-red); font-weight: 600;
+    display: flex; align-items: center; gap: 0.2rem;
+  }
+
+  /* Featured card: spans 2 columns, horizontal layout */
+  .prikbord-card.featured {
+    grid-column: span 2;
+    flex-direction: row;
+  }
+  .prikbord-card.featured .card-image {
+    height: auto; width: 240px; min-height: 220px;
+  }
+  .prikbord-card.featured .card-body { padding: 1.25rem 1.5rem; }
+  .prikbord-card.featured .card-title { font-size: 1.15rem; }
+  .prikbord-card.featured .card-excerpt { -webkit-line-clamp: 3; font-size: 0.85rem; }
+  .prikbord-card.featured .poster .av { width: 34px; height: 34px; }
+  .prikbord-card.featured .poster-info strong { font-size: 0.9rem; }
+
+  /* ===== LOAD MORE ===== */
+  .load-more { text-align: center; padding: 2rem 0; }
+
+  /* ===== CTA BANNER ===== */
+  .cta-banner { max-width: 76rem; margin: 0 auto 3rem; padding: 0 2rem; }
+  .cta-banner-inner {
+    background: var(--shades-yellow-100); border: 1px solid var(--sunlit-yellow);
+    border-radius: 20px; padding: 2.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+  }
+  .cta-banner-inner h2 { font-family: 'Funnel Display', serif; font-size: 1.5rem; font-weight: 700; }
+  .cta-banner-inner p { font-size: 0.95rem; color: var(--gray-900); margin-top: 0.35rem; max-width: 28rem; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--sunlit-yellow); padding: 3rem 2rem 2rem;
+    border-radius: 2rem 2rem 0 0; margin-top: 2rem;
+  }
+  .footer-inner { max-width: 72rem; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 2rem; }
+  .footer-brand h3 { font-family: 'Funnel Display', serif; font-size: 1.5rem; font-weight: 700; }
+  .footer-brand p { font-size: 0.9rem; margin-top: 0.5rem; color: var(--gray-900); max-width: 16rem; }
+  .footer-social { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  .footer-social a { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--primary-blue); color: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.9rem; transition: transform 0.15s; }
+  .footer-social a:hover { transform: scale(1.1); }
+  .footer-col { display: flex; flex-direction: column; gap: 0.5rem; }
+  .footer-col h4 { font-family: 'Funnel Display', serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .footer-col a { text-decoration: none; color: var(--gray-900); font-size: 0.85rem; }
+  .footer-col a:hover { color: var(--primary-blue); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1100px) {
+    .prikbord-grid { grid-template-columns: repeat(2, 1fr); }
+    .prikbord-card.featured { grid-column: span 2; }
+  }
+  @media (max-width: 975px) {
+    header nav { display: none; }
+    .page-hero h1 { font-size: 1.75rem; }
+    .page-hero-top { flex-direction: column; gap: 1rem; }
+    .filter-bar { flex-wrap: wrap; }
+    .search-row { flex-wrap: wrap; }
+    .cta-banner-inner { flex-direction: column; text-align: center; padding: 2rem; }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .filter-drawer { width: 300px; }
+  }
+  @media (max-width: 640px) {
+    .prikbord-grid { grid-template-columns: 1fr; }
+    .prikbord-card.featured { grid-column: span 1; flex-direction: column; }
+    .prikbord-card.featured .card-image { width: 100%; height: 160px; min-height: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="homepage-v6-drie-lagen.html" class="logo">CrowdBuilding</a>
+  <nav>
+    <a href="homepage-v6-drie-lagen.html">Projecten</a>
+    <a href="prikbord.html" style="font-weight: 600;">Prikbord</a>
+    <a href="#">Kennishub</a>
+    <a href="#">Starten</a>
+    <div class="nav-dropdown">
+      <a href="#"><span>Voor wie</span> <i class="fa-regular fa-chevron-down" style="font-size: 0.65rem; margin-left: 0.15rem;"></i></a>
+      <div class="dropdown-menu">
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-lightbulb"></i><div class="item-text"><span class="item-title">Initiatiefnemers</span><span class="item-desc">Start en manage je wooninitiatief</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-landmark"></i><div class="item-text"><span class="item-title">Gemeenten</span><span class="item-desc">Versnel collectief wonen in uw gemeente</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-building"></i><div class="item-text"><span class="item-title">Woningcorporaties</span><span class="item-desc">Faciliteer bewonersinitiatieven</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-hard-hat"></i><div class="item-text"><span class="item-title">Ontwikkelaars</span><span class="item-desc">Vind bewonersgroepen voor uw locaties</span></div></a>
+        <a href="#" class="dropdown-item"><i class="fa-regular fa-compass-drafting"></i><div class="item-text"><span class="item-title">Experts</span><span class="item-desc">Word gevonden door initiatiefnemers</span></div></a>
+      </div>
+    </div>
+    <a href="#">Over ons</a>
+  </nav>
+  <div class="header-actions">
+    <a href="#" class="btn btn-secondary btn-small">Log in</a>
+    <a href="#" class="btn btn-primary btn-small">Gratis aanmelden</a>
+  </div>
+</header>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-top">
+    <div>
+      <h1>Prikbord</h1>
+      <p>Oproepen van mensen die zoeken, aanbieden of samenwerken. Vandaag geplaatst, morgen een match.</p>
+    </div>
+    <a href="#" class="btn btn-primary"><i class="fa-regular fa-bullhorn"></i> Plaats een oproep</a>
+  </div>
+</div>
+
+<!-- FILTER DRAWER (slide-in) -->
+<div class="filter-overlay" id="filterOverlay" onclick="toggleDrawer()"></div>
+<div class="filter-drawer" id="filterDrawer">
+  <div class="drawer-header">
+    <h3><i class="fa-regular fa-sliders" style="font-size: 1rem; margin-right: 0.4rem;"></i> Filters</h3>
+    <button class="drawer-close" onclick="toggleDrawer()"><i class="fa-regular fa-xmark"></i></button>
+  </div>
+  <div class="drawer-body">
+
+    <div class="drawer-section">
+      <h4>Provincie</h4>
+      <div class="drawer-options">
+        <a class="drawer-option selected"><i class="fa-regular fa-globe"></i> Heel Nederland <span class="opt-count">42</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Noord-Holland <span class="opt-count">11</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Zuid-Holland <span class="opt-count">8</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Utrecht <span class="opt-count">6</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Noord-Brabant <span class="opt-count">5</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Gelderland <span class="opt-count">4</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Groningen <span class="opt-count">3</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Overijssel <span class="opt-count">2</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Limburg <span class="opt-count">2</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-location-dot"></i> Friesland <span class="opt-count">1</span></a>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <h4>Woonvorm</h4>
+      <div class="drawer-options">
+        <a class="drawer-option"><i class="fa-regular fa-house-chimney"></i> CPO <span class="opt-count">9</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-people-roof"></i> Wooncoöperatie <span class="opt-count">8</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-users"></i> Woongroep <span class="opt-count">7</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-bench-tree"></i> Knarrenhof <span class="opt-count">5</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-leaf"></i> Ecovillage <span class="opt-count">4</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-campground"></i> Tiny House <span class="opt-count">3</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-handshake"></i> MO <span class="opt-count">6</span></a>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <h4>Huur / Koop</h4>
+      <div class="drawer-options">
+        <a class="drawer-option"><i class="fa-regular fa-key"></i> Huur <span class="opt-count">18</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-house-circle-check"></i> Koop <span class="opt-count">14</span></a>
+        <a class="drawer-option"><i class="fa-regular fa-house-heart"></i> Sociale huur <span class="opt-count">10</span></a>
+      </div>
+    </div>
+
+  </div>
+  <div class="drawer-footer">
+    <a href="#" class="btn btn-primary btn-small" onclick="toggleDrawer()"><i class="fa-regular fa-check"></i> Toon 42 resultaten</a>
+    <button class="save-search" onclick="event.preventDefault()"><i class="fa-regular fa-bookmark"></i> Bewaar</button>
+  </div>
+</div>
+
+<!-- SEARCH ROW -->
+<div class="search-row">
+  <div class="filter-search">
+    <i class="fa-regular fa-magnifying-glass" style="font-size: 0.78rem;"></i>
+    <input type="text" placeholder="Zoek op plaats, trefwoord...">
+  </div>
+  <div class="filter-sort">
+    <i class="fa-regular fa-arrow-down-wide-short" style="font-size: 0.78rem;"></i> Nieuwste
+    <i class="fa-regular fa-chevron-down chevron"></i>
+    <div class="dd-menu">
+      <a href="#" class="dd-active"><i class="fa-regular fa-clock" style="width: 1rem; font-size: 0.72rem;"></i> Nieuwste eerst</a>
+      <a href="#"><i class="fa-regular fa-clock-rotate-left" style="width: 1rem; font-size: 0.72rem;"></i> Oudste eerst</a>
+      <a href="#"><i class="fa-regular fa-fire" style="width: 1rem; font-size: 0.72rem;"></i> Populairste</a>
+      <a href="#"><i class="fa-regular fa-comments" style="width: 1rem; font-size: 0.72rem;"></i> Meeste reacties</a>
+      <a href="#"><i class="fa-regular fa-arrow-up-right" style="width: 1rem; font-size: 0.72rem;"></i> Recent bijgewerkt</a>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <button class="filter-toggle" onclick="toggleDrawer()">
+    <i class="fa-regular fa-sliders"></i> Filters
+  </button>
+
+  <div class="filter-pills">
+    <a class="filter-pill active">Alles <span class="filter-count">42</span></a>
+    <a class="filter-pill fp-groep"><i class="fa-regular fa-heart" style="font-size: 0.72rem;"></i> Groep gezocht <span class="filter-count">14</span></a>
+    <a class="filter-pill fp-leden"><i class="fa-regular fa-users" style="font-size: 0.72rem;"></i> Leden gezocht <span class="filter-count">12</span></a>
+    <a class="filter-pill fp-locatie"><i class="fa-regular fa-map-pin" style="font-size: 0.72rem;"></i> Locatie aangeboden <span class="filter-count">9</span></a>
+    <a class="filter-pill fp-zoekt-locatie"><i class="fa-regular fa-location-crosshairs" style="font-size: 0.72rem;"></i> Locatie gezocht <span class="filter-count">7</span></a>
+  </div>
+</div>
+
+<script>
+function toggleDrawer() {
+  document.getElementById('filterDrawer').classList.toggle('open');
+  document.getElementById('filterOverlay').classList.toggle('open');
+}
+</script>
+
+<!-- PRIKBORD GRID -->
+<div class="prikbord-page">
+  <div class="prikbord-grid">
+
+    <!-- 1. FEATURED — Leden gezocht -->
+    <a href="prikbord-detail.html" class="prikbord-card featured">
+      <div class="card-image" style="background-image: url('ASSETS/blob-6.png');">
+        <span class="cat-label cat-zoekt-leden"><i class="fa-regular fa-users"></i> Leden gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1580489944761-15a19d654956?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>De Nieuwe Meent</strong><span>Wooncoöperatie · Amsterdam · 3 dagen geleden</span></div>
+        </div>
+        <div class="card-title">Wooncoöperatie zoekt 6 nieuwe leden</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Amsterdam · Amstelkwartier</div>
+        <div class="card-excerpt">Betaalbare huurwoningen in Amstelkwartier. Gemeenschappelijke ruimtes, gedeelde tuin en werkplaats. Huur vanaf €850/mnd. Woningen worden Q2 2027 opgeleverd.</div>
+        <div class="tags"><span class="woonvorm-tag">Wooncoöperatie</span><span>Huur</span></div>
+
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">18 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 2. Groep gezocht (no image) -->
+    <a href="#" class="prikbord-card no-image">
+      <div class="card-body">
+        <span class="cat-label-inline"><i class="fa-regular fa-heart"></i> Groep gezocht</span>
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Sarah & Tim</strong><span>Stel · Utrecht · 2 dagen</span></div>
+        </div>
+        <div class="card-title">Zoeken woongroep in Utrecht</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Utrecht</div>
+        <div class="card-excerpt">Stel (32 & 34) zoekt een woongroep of CPO in regio Utrecht. Gedeelde tuin en betrokken buren.</div>
+        <div class="tags"><span class="woonvorm-tag">Woongroep</span><span class="woonvorm-tag">CPO</span></div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">4 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 3. Groep gezocht -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-4.png');">
+        <span class="cat-label cat-zoekt-groep"><i class="fa-regular fa-heart"></i> Groep gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Fam. De Vries</strong><span>Gezin · Zuid-Holland · Vandaag</span></div>
+        </div>
+        <div class="card-title">Gezin zoekt CPO in Zuid-Holland</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Zuid-Holland</div>
+        <div class="card-excerpt">Gezin met 2 kinderen zoekt CPO-project. Budget tot €320.000, koopwoning met tuin.</div>
+        <div class="tags"><span class="woonvorm-tag">CPO</span><span>Koop</span></div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">2 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 4. Locatie -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-1.png');">
+        <span class="cat-label cat-locatie"><i class="fa-regular fa-map-pin"></i> Locatie aangeboden</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1560250097-0b93528c311a?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Gemeente Nijmegen</strong><span>Gemeente · 5 dagen</span></div>
+        </div>
+        <div class="card-title">Kavel Waalsprong: 2.400 m²</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Nijmegen · Waalsprong</div>
+        <div class="card-excerpt">Bouwrijpe kavel voor 12–18 woningen. Open voor collectief wonen.</div>
+        <div class="tags"><span>Bouwkavel</span><span>12-18 won.</span></div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">7 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 5. Leden gezocht -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-2.png');">
+        <span class="cat-label cat-zoekt-leden"><i class="fa-regular fa-users"></i> Leden gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Boschgaard</strong><span>CPO · Den Bosch · Gisteren</span></div>
+        </div>
+        <div class="card-title">Nog 4 plekken vrij!</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Den Bosch · Graafse Wijk</div>
+        <div class="card-excerpt">Duurzaam woonproject in de Graafse Wijk. Huur vanaf €725.</div>
+        <div class="tags"><span class="woonvorm-tag">CPO</span><span>Sociale huur</span></div>
+
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">12 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 6. FEATURED — Locatie -->
+    <a href="#" class="prikbord-card featured">
+      <div class="card-image" style="background-image: url('ASSETS/blob-5.png');">
+        <span class="cat-label cat-locatie"><i class="fa-regular fa-map-pin"></i> Locatie aangeboden</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Gemeente Leiden</strong><span>Gemeente · 4 dagen geleden</span></div>
+        </div>
+        <div class="card-title">Erfpachtkavel Lammenschans 1.800 m²</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Leiden · Lammenschans</div>
+        <div class="card-excerpt">Kavel op erfpacht beschikbaar voor 10-14 woningen. Voorkeur voor collectief opdrachtgeverschap. Gemeente biedt ondersteuning bij het traject en verbinding met lokale architectenbureaus.</div>
+        <div class="tags"><span>Erfpacht</span><span>10-14 woningen</span></div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">9 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 7. Locatie gezocht -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-3.png');">
+        <span class="cat-label cat-zoekt-locatie"><i class="fa-regular fa-location-crosshairs"></i> Locatie gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Woongroep Haarlem</strong><span>Woongroep · 1 week</span></div>
+        </div>
+        <div class="card-title">Woongroep (8 pers.) zoekt locatie</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Regio Haarlem</div>
+        <div class="card-excerpt">Groep van 8 zoekt kavel of pand in regio Haarlem voor collectief wonen.</div>
+        <div class="tags"><span class="woonvorm-tag">Woongroep</span></div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">5 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 8. Groep gezocht (no image) -->
+    <a href="#" class="prikbord-card no-image">
+      <div class="card-body">
+        <span class="cat-label-inline"><i class="fa-regular fa-heart"></i> Groep gezocht</span>
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1552058544-f2b08422138a?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Marloes & Jan</strong><span>Stel · Groningen · 6 dagen</span></div>
+        </div>
+        <div class="card-title">55+ stel zoekt knarrenhof</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Groningen</div>
+        <div class="card-excerpt">Wij (58 & 61) zoeken een knarrenhof in Noord-Nederland.</div>
+        <div class="tags"><span class="woonvorm-tag">Knarrenhof</span></div>
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">6 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 9. Leden gezocht -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-2.png');">
+        <span class="cat-label cat-zoekt-leden"><i class="fa-regular fa-users"></i> Leden gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Ecowijck Wageningen</strong><span>Ecovillage · Vandaag</span></div>
+        </div>
+        <div class="card-title">Ecovillage zoekt 12 huishoudens</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Wageningen</div>
+        <div class="card-excerpt">30 woningen, voedselbos en werkplaats. Eerste paal Q3 2027.</div>
+        <div class="tags"><span class="woonvorm-tag">Ecovillage</span><span>30 woningen</span></div>
+
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">23 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 10. Locatie gezocht -->
+    <a href="#" class="prikbord-card">
+      <div class="card-image" style="background-image: url('ASSETS/blob-4.png');">
+        <span class="cat-label cat-zoekt-locatie"><i class="fa-regular fa-location-crosshairs"></i> Locatie gezocht</span>
+      </div>
+      <div class="card-body">
+        <div class="poster">
+          <div class="av" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face');"></div>
+          <div class="poster-info"><strong>Tiny House Collectief</strong><span>Eindhoven · 2 dagen</span></div>
+        </div>
+        <div class="card-title">Grond voor 15 tiny houses</div>
+        <div class="card-meta"><i class="fa-regular fa-location-dot"></i> Noord-Brabant · Eindhoven e.o.</div>
+        <div class="card-excerpt">Collectief zoekt grond in Brabant. Min. 3.000 m².</div>
+        <div class="tags"><span class="woonvorm-tag">Tiny House</span><span>15 units</span></div>
+
+        <div class="card-bottom">
+          <span style="font-size: 0.75rem; color: var(--gray-300);">11 reacties</span>
+          <span class="react-btn"><i class="fa-regular fa-reply"></i> Reageer</span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- LOAD MORE -->
+  <div class="load-more">
+    <a href="#" class="btn btn-secondary">Meer oproepen laden <i class="fa-regular fa-arrow-down"></i></a>
+  </div>
+</div>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <div class="cta-banner-inner">
+    <div>
+      <h2>Zelf een oproep plaatsen?</h2>
+      <p>Zoek je een groep, leden, of een locatie? Plaats gratis je oproep en bereik duizenden woningzoekers en initiatiefnemers.</p>
+    </div>
+    <a href="#" class="btn btn-primary"><i class="fa-regular fa-bullhorn"></i> Plaats een oproep</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h3>CrowdBuilding</h3>
+      <p>De ultieme woonplek bouw je samen.</p>
+      <div class="footer-social">
+        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <a href="#">Hoe werkt het?</a>
+      <a href="#">Woonvormen</a>
+      <a href="#">Kennishub</a>
+      <a href="#">Over CrowdBuilding</a>
+    </div>
+    <div class="footer-col">
+      <h4>Meedoen</h4>
+      <a href="homepage-v6-drie-lagen.html">Projecten</a>
+      <a href="prikbord.html">Prikbord</a>
+      <a href="#">Community</a>
+      <a href="#">Plaats een oproep</a>
+    </div>
+    <div class="footer-col">
+      <h4>Professionals</h4>
+      <a href="#">Voor gemeenten</a>
+      <a href="#">Voor corporaties</a>
+      <a href="#">Voor ontwikkelaars</a>
+      <a href="#">Voor experts</a>
+    </div>
+  </div>
+  <div style="max-width: 72rem; margin: 2rem auto 0; font-size: 0.8rem; color: var(--gray-900); display: flex; justify-content: space-between;">
+    <span>Copyright © 2026 CrowdBuilding</span>
+    <span><a href="#" style="color: var(--gray-900);">Privacyverklaring</a> · <a href="#" style="color: var(--gray-900);">Algemene voorwaarden</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
