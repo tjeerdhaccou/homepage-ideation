@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrowdBuilding — Homepage Ideation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Albert Sans', sans-serif; background: #faf8f4; color: #130f33; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+    .container { max-width: 560px; width: 100%; }
+    h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }
+    p { color: #666; margin-bottom: 2rem; }
+    .cards { display: flex; flex-direction: column; gap: 0.75rem; }
+    a.card { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; background: #fff; border-radius: 12px; text-decoration: none; color: #130f33; border: 1px solid #e8e6e1; transition: all 0.15s; }
+    a.card:hover { border-color: #ff5c54; box-shadow: 0 2px 12px rgba(255,92,84,0.1); transform: translateY(-1px); }
+    .card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+    .card-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+    .card-text span { font-size: 0.85rem; color: #888; }
+    .icon-home { background: #ffca45; }
+    .icon-prikbord { background: #ffcbe1; }
+    .icon-detail { background: #ff5c54; color: #fff; }
+    .icon-plaats { background: #130f33; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>CrowdBuilding</h1>
+    <p>Homepage & Prikbord Ideation Prototypes</p>
+    <div class="cards">
+      <a class="card" href="homepage-v6-drie-lagen.html">
+        <div class="card-icon icon-home">🏠</div>
+        <div class="card-text">
+          <strong>Homepage</strong>
+          <span>Drie-lagen platform strategie</span>
+        </div>
+      </a>
+      <a class="card" href="prikbord.html">
+        <div class="card-icon icon-prikbord">📋</div>
+        <div class="card-text">
+          <strong>Prikbord Overzicht</strong>
+          <span>Advertenties grid met filters</span>
+        </div>
+      </a>
+      <a class="card" href="prikbord-detail.html">
+        <div class="card-icon icon-detail">📄</div>
+        <div class="card-text">
+          <strong>Prikbord Detail</strong>
+          <span>Advertentie detailpagina</span>
+        </div>
+      </a>
+      <a class="card" href="prikbord-plaats-oproep.html">
+        <div class="card-icon icon-plaats">✏️</div>
+        <div class="card-text">
+          <strong>Plaats een oproep</strong>
+          <span>3-staps wizard met paywall</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
